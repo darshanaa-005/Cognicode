@@ -1,22 +1,40 @@
 import React, { useState, useEffect } from 'react';
+
 import Header from './components/Header';
 import HomeScreen from './components/HomeScreen';
 import MemoryGame from './components/game/MemoryGame';
+import PersonalMemoryGame from './components/game/PersonalMemoryGame';
+import MemoryJourneyGame from './components/game/MemoryJourneyGame';
+import VoiceCompanion from './components/game/VoiceCompanion';
 import ProgressScreen from './components/progress/ProgressScreen';
 import RemindersScreen from './components/reminders/RemindersScreen';
-import { 
-  getStoredSettings, 
-  saveStoredSettings, 
-  getStoredSessions, 
-  saveGameSession, 
-  getStoredReminders, 
-  saveStoredReminders, 
-  calculateProgressStats 
+import CaregiverDashboard from './components/caregiver/CaregiverDashboard';
+import OfflineStatus from './components/OfflineStatus';
+
+import {
+  getStoredSettings,
+  saveStoredSettings,
+  getStoredSessions,
+  saveGameSession,
+  getStoredReminders,
+  saveStoredReminders,
+  calculateProgressStats
 } from './utils/storage';
+
+import { getAdaptiveRecommendation } from './utils/adaptiveEngine';
 import { soundManager } from './utils/audio';
 
 export default function App() {
-  const [currentScreen, setCurrentScreen] = useState('home'); // 'home' | 'game' | 'progress' | 'reminders'
+  // Temporary adaptive-engine test.
+  // This does NOT change the normal app workflow.
+  console.log(
+    '🤖 Cognicode Adaptive Recommendation:',
+    getAdaptiveRecommendation()
+  );
+
+  const [currentScreen, setCurrentScreen] = useState('home');
+  // 'home' | 'game' | 'personal-memory' | 'memory-journey' | 'voice-companion' | 'progress' | 'reminders' | 'caregiver'
+
   const [settings, setSettings] = useState(getStoredSettings);
   const [sessions, setSessions] = useState(getStoredSessions);
   const [reminders, setReminders] = useState(getStoredReminders);
@@ -32,7 +50,11 @@ export default function App() {
       large: '1.18',
       xlarge: '1.38'
     };
-    document.documentElement.style.setProperty('--font-scale', fontScaleMap[settings.fontSize] || '1.18');
+
+    document.documentElement.style.setProperty(
+      '--font-scale',
+      fontScaleMap[settings.fontSize] || '1.18'
+    );
 
     // Apply high contrast class
     if (settings.highContrast) {
@@ -42,85 +64,172 @@ export default function App() {
     }
   }, [settings]);
 
+  // Update accessibility/user settings
   const handleUpdateSettings = (newSettings) => {
     setSettings(newSettings);
     saveStoredSettings(newSettings);
   };
 
+  // Save a completed game session
   const handleSaveGameSession = (sessionData) => {
     const saved = saveGameSession(sessionData);
+
     if (saved) {
       const updated = getStoredSessions();
       setSessions(updated);
     }
   };
 
+  // Mark reminder as completed/incomplete
   const handleToggleReminder = (id) => {
-    const updated = reminders.map(r => r.id === id ? { ...r, completedToday: !r.completedToday } : r);
+    const updated = reminders.map((reminder) =>
+      reminder.id === id
+        ? {
+            ...reminder,
+            completedToday: !reminder.completedToday
+          }
+        : reminder
+    );
+
     setReminders(updated);
     saveStoredReminders(updated);
   };
 
-  const handleAddReminder = (newRem) => {
-    const updated = [newRem, ...reminders];
+  // Add a new reminder
+  const handleAddReminder = (newReminder) => {
+    const updated = [newReminder, ...reminders];
+
     setReminders(updated);
     saveStoredReminders(updated);
   };
 
+  // Calculate patient progress
   const stats = calculateProgressStats(sessions);
 
   return (
     <div className="app-layout">
+
       {/* Accessible Header & Navigation */}
-      <Header 
+      <Header
         currentScreen={currentScreen}
         onNavigate={setCurrentScreen}
         settings={settings}
         onUpdateSettings={handleUpdateSettings}
       />
 
-      {/* Screen Views */}
+      {/* ==============================
+          PATIENT HOME
+      ============================== */}
       {currentScreen === 'home' && (
-        <HomeScreen 
+        <HomeScreen
           onNavigate={setCurrentScreen}
           stats={stats}
           reminders={reminders}
           voiceEnabled={settings.voiceEnabled}
+          language={settings.language}
         />
       )}
 
+      {/* ==============================
+          MEMORY GAME
+      ============================== */}
       {currentScreen === 'game' && (
-        <MemoryGame 
+        <MemoryGame
           onGoHome={() => setCurrentScreen('home')}
           onSaveSession={handleSaveGameSession}
           onViewProgress={() => setCurrentScreen('progress')}
           voiceEnabled={settings.voiceEnabled}
+          language={settings.language}
         />
       )}
 
+      {/* ==============================
+          PERSONAL MEMORY GAME
+      ============================== */}
+      {currentScreen === 'personal-memory' && (
+        <PersonalMemoryGame
+          onGoHome={() => setCurrentScreen('home')}
+          language={settings.language}
+        />
+      )}
+
+      {/* ==============================
+          MEMORY JOURNEY
+      ============================== */}
+      {currentScreen === 'memory-journey' && (
+        <MemoryJourneyGame
+          onGoHome={() => setCurrentScreen('home')}
+          onViewProgress={() => setCurrentScreen('progress')}
+        />
+      )}
+
+      {/* ==============================
+          VOICE COMPANION
+      ============================== */}
+      {currentScreen === 'voice-companion' && (
+        <VoiceCompanion
+          onGoHome={() => setCurrentScreen('home')}
+          language={settings.language}
+        />
+      )}
+
+      {/* ==============================
+          PATIENT PROGRESS
+      ============================== */}
       {currentScreen === 'progress' && (
-        <ProgressScreen 
+        <ProgressScreen
           stats={stats}
           sessions={sessions}
           onGoHome={() => setCurrentScreen('home')}
           onStartGame={() => setCurrentScreen('game')}
+          language={settings.language}
         />
       )}
 
+      {/* ==============================
+          PATIENT REMINDERS
+      ============================== */}
       {currentScreen === 'reminders' && (
-        <RemindersScreen 
+        <RemindersScreen
           reminders={reminders}
           onToggleReminder={handleToggleReminder}
           onAddReminder={handleAddReminder}
           onGoHome={() => setCurrentScreen('home')}
           onStartGame={() => setCurrentScreen('game')}
+          language={settings.language}
         />
       )}
 
+      {/* ==============================
+          CAREGIVER DASHBOARD
+      ============================== */}
+      {currentScreen === 'caregiver' && (
+        <CaregiverDashboard
+          settings={settings}
+          sessions={sessions}
+          reminders={reminders}
+          onGoHome={() => setCurrentScreen('home')}
+        />
+      )}
+
+      {/* Offline / Online Status */}
+      <OfflineStatus />
+
       {/* Accessible Footer */}
-      <footer style={{ marginTop: 'auto', paddingTop: '32px', textAlign: 'center', color: 'var(--text-light)', fontSize: 'var(--font-sm)' }}>
-        <p>Cognicode • Gentle Cognitive Care & Memory Exercises</p>
+      <footer
+        style={{
+          marginTop: 'auto',
+          paddingTop: '32px',
+          textAlign: 'center',
+          color: 'var(--text-light)',
+          fontSize: 'var(--font-sm)'
+        }}
+      >
+        <p>
+          Cognicode • Gentle Cognitive Care & Memory Exercises
+        </p>
       </footer>
+
     </div>
   );
 }
