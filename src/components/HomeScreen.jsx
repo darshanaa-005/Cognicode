@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 import { soundManager } from '../utils/audio';
 import { t } from '../utils/i18n';
+import { getPatientProfile } from '../utils/patientProfileStorage';
 
 export default function HomeScreen({
   onNavigate,
@@ -19,6 +20,9 @@ export default function HomeScreen({
   language
 }) {
   const [showHelpModal, setShowHelpModal] = useState(false);
+
+  const patientProfile = getPatientProfile();
+  const patientName = patientProfile.name?.trim() || 'Friend';
 
   const handleCardClick = (screenName, speakText) => {
     soundManager.playTap();
@@ -43,11 +47,15 @@ export default function HomeScreen({
         aria-labelledby="welcome-heading"
       >
         <h2 id="welcome-heading" className="welcome-greeting">
-          {t(language, 'welcome')}
+          {patientName !== 'Friend'
+            ? `Hello ${patientName}! 👋`
+            : t(language, 'welcome')}
         </h2>
 
         <p className="welcome-subtext">
-          {t(language, 'welcomeText')}
+          {patientName !== 'Friend'
+            ? 'How are you today? Let’s make this a good day.'
+            : t(language, 'welcomeText')}
         </p>
       </section>
 

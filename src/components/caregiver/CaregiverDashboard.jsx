@@ -38,189 +38,11 @@ import {
   addMemoryJourney,
   deleteMemoryJourney
 } from '../../utils/memoryJourneyStorage';
-import { calculateCognitiveActivityProfile } from '../../utils/storage';
-
-/* =========================================================
-   CAREGIVER DASHBOARD TRANSLATIONS
-   Uses the same global language setting as the patient UI.
-   Assamese is the regional-language mode for NER; Hindi and
-   English remain available through the existing language selector.
-   ========================================================= */
-
-const CAREGIVER_TEXT = {
-  en: {
-    backHome: 'Back to Home',
-    dashboard: 'Caregiver Dashboard',
-    dashboardSubtitle: 'A simple overview of daily activity & cognitive engagement',
-    patientOverview: 'PATIENT OVERVIEW',
-    goodToSee: (name) => `Good to see you, ${name}! 👋`,
-    todayOverview: "Here's a quick look at today's cognitive activities and daily routine.",
-    monitoringActive: 'Monitoring Active',
-    sessions: 'Sessions',
-    accuracy: 'Accuracy',
-    response: 'Response',
-    dayStreak: 'Day Streak',
-    totalSessions: 'Total Sessions',
-    memoryActivities: 'Memory activities',
-    averageAccuracy: 'Average Accuracy',
-    overallRecall: 'Overall recall',
-    responseSpeed: 'Response Speed',
-    averageResponse: 'Average response',
-    activityStreak: 'Activity Streak',
-    daysEngagement: 'Days of engagement',
-    cognitiveProgress: 'Cognitive Progress',
-    recentGameOverview: 'Recent game-performance overview',
-    improving: 'Improving',
-    attention: 'Attention Needed',
-    stable: 'Stable',
-    accuracyLabel: 'Accuracy',
-    correctAnswers: 'Correct Answers',
-    activityTrend: '7-Day Activity Trend',
-    dailyRoutine: 'Daily Routine',
-    reminderActivity: "Today's reminder activity",
-    done: 'Done',
-    pending: 'Pending',
-    missed: 'Missed',
-    completed: 'Completed',
-    gameDifficulty: 'Game Difficulty',
-    difficultyDistribution: 'Activity level distribution',
-    easy: 'Easy',
-    medium: 'Medium',
-    hard: 'Hard',
-    difficultyNote: 'The dashboard shows which game levels the patient is currently practicing.',
-    recentPerformance: 'Recent Performance',
-    lastSessions: 'Last 5 memory-game sessions',
-    noSessions: 'No sessions yet',
-    completeActivity: 'Complete a memory activity to see performance here.',
-    cognitiveProfile: 'Personalized Cognitive Activity Profile',
-    profileSubtitle: 'Performance by activity type',
-    aiRecommendation: 'AI-ASSISTED ACTIVITY RECOMMENDATION',
-    focus: 'Focus',
-    visualRecall: 'Visual Recall',
-    voiceRecognition: 'Voice Recognition',
-    storyRecall: 'Story Recall',
-    objectMemory: 'Object Memory',
-    sessionsWord: 'sessions',
-    memoryGame: 'Memory Game', recentSession: 'Recent session',
-    sessionWord: 'session',
-    buildingProfile: 'Building a Personalized Profile',
-    personalMemoryLibrary: 'Personal Memory Library',
-    addPeoplePlaces: 'Add familiar people, places and things',
-    addMemory: 'Add Memory',
-    noPersonalMemories: 'No personal memories added yet',
-    addFamiliarPhotos: 'Add familiar photos to create personalized memory activities for the patient.',
-    memoryJourney: 'Memory Journey',
-    journeySubtitle: 'Turn meaningful places into personal story activities',
-    addJourney: 'Add Memory Journey',
-    noJourneys: 'No Memory Journeys yet',
-    addMeaningfulPlace: 'Add a meaningful place and a family story to create a personalized recall experience.',
-    missedAlert: 'Caregiver Attention Required',
-    passedGrace: 'reminders have passed the 30-minute grace period.',
-    reminder: 'reminder',
-    reminders: 'reminders',
-    scheduledFor: 'Scheduled for',
-    missedBadge: 'MISSED',
-    caregiverInsight: 'CAREGIVER INSIGHT',
-    caregiverNote: 'Caregiver note:',
-    notDiagnosis: 'These indicators describe activity and game-performance patterns. They are intended to support observation and are not a medical diagnosis.',
-    profileNote: 'These percentages reflect app activity performance only. They are not a medical diagnosis or clinical cognitive score.',
-    recWeak: (area) => `Increase ${area} activities and use gentle support.`,
-    recPriority: (weak, strong) => `Prioritize ${weak} while maintaining ${strong}.`,
-    recBalanced: 'Maintain a balanced activity routine and continue monitoring recent performance.',
-    specialPlace: 'Special Place',
-    with: 'With:',
-    personalMemory: 'PERSONAL MEMORY',
-    addFamiliarMemory: 'Add a Familiar Memory',
-    closeMemoryForm: 'Close memory form',
-    choosePhoto: 'Choose a photo',
-    photoHint: 'Family, places, hobbies, food, pets...',
-    familiarVoice: 'Familiar Voice',
-    recordShortVoice: 'Record a short voice message from this person',
-    startRecording: 'Start Recording',
-    recording: 'Recording...',
-    stop: 'Stop',
-    remove: 'Remove',
-    memoryName: 'Memory name',
-    category: 'Category',
-    descriptionOptional: 'Description (optional)',
-    cancel: 'Cancel',
-    saveMemory: 'Save Memory',
-    journeyForm: 'MEMORY JOURNEY',
-    addSpecialPlace: 'Add a Special Place',
-    closeJourney: 'Close Memory Journey form',
-    choosePlacePhoto: 'Choose a place photo',
-    placeHint: 'A meaningful place, trip, temple, home, garden...',
-    journeyName: 'Memory Journey name',
-    specialPlaceLabel: 'Special place',
-    whoWasThere: 'Who was there?',
-    familyStory: 'Family Story',
-    storyHint: 'Record a short 30–60 second story about this memory',
-    recordStory: 'Record Story',
-    recordingStory: 'Recording story...',
-    storyNote: 'Story note (optional)',
-    saveJourney: 'Save Memory Journey',
-    noReminders: 'No reminders yet',
-    dailyActivitiesAppear: 'Daily activities will appear here.',
-    gettingStarted: 'Getting Started', positiveProgress: 'Positive Progress', keepEye: 'Keep an Eye on Recent Activity', steadyActivity: 'Steady Activity', continueRegular: 'Continue regular activities to build a clearer performance trend.', improvedBy: (d) => `Recent accuracy has improved by ${d} percentage points.`, decreasedBy: (d) => `Recent accuracy has decreased by ${d} percentage points.`, stableMessage: 'Recent game performance is relatively stable.'
-  },
-  hi: {
-    backHome: 'होम पर वापस',
-    dashboard: 'केयरगिवर डैशबोर्ड',
-    dashboardSubtitle: 'दैनिक गतिविधि और संज्ञानात्मक सहभागिता का सरल अवलोकन',
-    patientOverview: 'मरीज़ का अवलोकन',
-    goodToSee: (name) => `आपको देखकर अच्छा लगा, ${name}! 👋`,
-    todayOverview: 'आज की संज्ञानात्मक गतिविधियों और दैनिक दिनचर्या का संक्षिप्त अवलोकन।',
-    monitoringActive: 'निगरानी सक्रिय',
-    sessions: 'सत्र', accuracy: 'सटीकता', response: 'प्रतिक्रिया', dayStreak: 'दिनों की निरंतरता',
-    totalSessions: 'कुल सत्र', memoryActivities: 'मेमोरी गतिविधियाँ', averageAccuracy: 'औसत सटीकता', overallRecall: 'कुल स्मरण', responseSpeed: 'प्रतिक्रिया गति', averageResponse: 'औसत प्रतिक्रिया', activityStreak: 'गतिविधि निरंतरता', daysEngagement: 'गतिविधि वाले दिन',
-    cognitiveProgress: 'संज्ञानात्मक प्रगति', recentGameOverview: 'हाल की गेम प्रदर्शन जानकारी', improving: 'सुधार हो रहा है', attention: 'ध्यान आवश्यक', stable: 'स्थिर', accuracyLabel: 'सटीकता', correctAnswers: 'सही उत्तर', activityTrend: '7-दिन गतिविधि रुझान', dailyRoutine: 'दैनिक दिनचर्या', reminderActivity: 'आज की रिमाइंडर गतिविधि', done: 'पूर्ण', pending: 'बाकी', missed: 'छूटा', completed: 'पूर्ण',
-    gameDifficulty: 'गेम कठिनाई', difficultyDistribution: 'गतिविधि स्तर का वितरण', easy: 'आसान', medium: 'मध्यम', hard: 'कठिन', difficultyNote: 'डैशबोर्ड दिखाता है कि मरीज़ अभी किन गेम स्तरों का अभ्यास कर रहा है।', recentPerformance: 'हाल का प्रदर्शन', lastSessions: 'पिछले 5 मेमोरी गेम सत्र', noSessions: 'अभी कोई सत्र नहीं', completeActivity: 'प्रदर्शन देखने के लिए एक मेमोरी गतिविधि पूरी करें।',
-    cognitiveProfile: 'व्यक्तिगत संज्ञानात्मक गतिविधि प्रोफ़ाइल', profileSubtitle: 'गतिविधि के अनुसार प्रदर्शन', aiRecommendation: 'AI-सहायित गतिविधि सुझाव', focus: 'ध्यान', visualRecall: 'दृश्य स्मरण', voiceRecognition: 'आवाज़ पहचान', storyRecall: 'कहानी स्मरण', objectMemory: 'वस्तु स्मृति', sessionsWord: 'सत्र', sessionWord: 'सत्र', memoryGame: 'मेमोरी गेम', recentSession: 'हाल का सत्र', buildingProfile: 'व्यक्तिगत प्रोफ़ाइल तैयार हो रही है', personalMemoryLibrary: 'व्यक्तिगत मेमोरी लाइब्रेरी', addPeoplePlaces: 'परिचित लोगों, स्थानों और चीज़ों को जोड़ें', addMemory: 'मेमोरी जोड़ें', noPersonalMemories: 'अभी कोई व्यक्तिगत मेमोरी नहीं', addFamiliarPhotos: 'मरीज़ के लिए व्यक्तिगत मेमोरी गतिविधियाँ बनाने हेतु परिचित फ़ोटो जोड़ें।',
-    memoryJourney: 'मेमोरी जर्नी', journeySubtitle: 'महत्वपूर्ण स्थानों को व्यक्तिगत कहानी गतिविधियों में बदलें', addJourney: 'मेमोरी जर्नी जोड़ें', noJourneys: 'अभी कोई मेमोरी जर्नी नहीं', addMeaningfulPlace: 'एक महत्वपूर्ण स्थान और परिवार की कहानी जोड़कर व्यक्तिगत स्मरण गतिविधि बनाएँ।', missedAlert: 'केयरगिवर के ध्यान की आवश्यकता', passedGrace: 'रिमाइंडर 30 मिनट की छूट अवधि पार कर चुके हैं।', reminder: 'रिमाइंडर', reminders: 'रिमाइंडर', scheduledFor: 'निर्धारित समय', missedBadge: 'छूटा', caregiverInsight: 'केयरगिवर जानकारी', caregiverNote: 'केयरगिवर नोट:', notDiagnosis: 'ये संकेत केवल गतिविधि और गेम प्रदर्शन के पैटर्न बताते हैं। यह चिकित्सीय निदान नहीं है।',
-    profileNote: 'ये प्रतिशत केवल ऐप की गतिविधि के प्रदर्शन को दर्शाते हैं। ये चिकित्सीय निदान या क्लिनिकल संज्ञानात्मक स्कोर नहीं हैं।',
-    recWeak: (area) => `${area} गतिविधियों को बढ़ाएँ और हल्का सहयोग दें।`,
-    recPriority: (weak, strong) => `${weak} को प्राथमिकता दें और ${strong} को जारी रखें।`,
-    recBalanced: 'गतिविधियों का संतुलित क्रम बनाए रखें और हाल के प्रदर्शन पर नज़र रखें।',
-    specialPlace: 'विशेष स्थान', with: 'साथ में:', personalMemory: 'व्यक्तिगत मेमोरी', addFamiliarMemory: 'परिचित मेमोरी जोड़ें', closeMemoryForm: 'मेमोरी फ़ॉर्म बंद करें', choosePhoto: 'फ़ोटो चुनें', photoHint: 'परिवार, स्थान, शौक, भोजन, पालतू...', familiarVoice: 'परिचित आवाज़', recordShortVoice: 'इस व्यक्ति का छोटा वॉइस संदेश रिकॉर्ड करें', startRecording: 'रिकॉर्डिंग शुरू करें', recording: 'रिकॉर्डिंग...', stop: 'रोकें', remove: 'हटाएँ', memoryName: 'मेमोरी का नाम', category: 'श्रेणी', descriptionOptional: 'विवरण (वैकल्पिक)', cancel: 'रद्द करें', saveMemory: 'मेमोरी सहेजें',
-    journeyForm: 'मेमोरी जर्नी', addSpecialPlace: 'विशेष स्थान जोड़ें', closeJourney: 'मेमोरी जर्नी फ़ॉर्म बंद करें', choosePlacePhoto: 'स्थान की फ़ोटो चुनें', placeHint: 'महत्वपूर्ण स्थान, यात्रा, मंदिर, घर, बगीचा...', journeyName: 'मेमोरी जर्नी का नाम', specialPlaceLabel: 'विशेष स्थान', whoWasThere: 'कौन साथ था?', familyStory: 'परिवार की कहानी', storyHint: 'इस मेमोरी के बारे में 30–60 सेकंड की छोटी कहानी रिकॉर्ड करें', recordStory: 'कहानी रिकॉर्ड करें', recordingStory: 'कहानी रिकॉर्ड हो रही है...', storyNote: 'कहानी नोट (वैकल्पिक)', saveJourney: 'मेमोरी जर्नी सहेजें', noReminders: 'अभी कोई रिमाइंडर नहीं', dailyActivitiesAppear: 'दैनिक गतिविधियाँ यहाँ दिखाई देंगी।'
-  },
-  as: {
-    backHome: 'ঘৰলৈ উভতি যাওক',
-    dashboard: 'অভিভাৱক ডেশব’ৰ্ড',
-    dashboardSubtitle: 'দৈনিক কাৰ্যকলাপ আৰু জ্ঞানীয় অংশগ্ৰহণৰ সহজ পৰ্যালোচনা',
-    patientOverview: 'ৰোগীৰ পৰ্যালোচনা',
-    goodToSee: (name) => `${name}ক দেখি ভাল লাগিল! 👋`,
-    todayOverview: 'আজিৰ জ্ঞানীয় কাৰ্যকলাপ আৰু দৈনিক ৰুটিনৰ এক চমু পৰ্যালোচনা।',
-    monitoringActive: 'নিৰীক্ষণ সক্ৰিয়',
-    sessions: 'ছেচন', accuracy: 'সঠিকতা', response: 'প্ৰতিক্ৰিয়া', dayStreak: 'ধাৰাবাহিক দিন',
-    totalSessions: 'মুঠ ছেচন', memoryActivities: 'স্মৃতিৰ কাৰ্যকলাপ', averageAccuracy: 'গড় সঠিকতা', overallRecall: 'মুঠ স্মৰণ', responseSpeed: 'প্ৰতিক্ৰিয়াৰ গতি', averageResponse: 'গড় প্ৰতিক্ৰিয়া', activityStreak: 'কাৰ্যকলাপৰ ধাৰাবাহিকতা', daysEngagement: 'অংশগ্ৰহণৰ দিন',
-    cognitiveProgress: 'জ্ঞানীয় অগ্ৰগতি', recentGameOverview: 'শেহতীয়া খেলৰ ফলাফলৰ পৰ্যালোচনা', improving: 'উন্নতি হৈছে', attention: 'মনোযোগ প্ৰয়োজন', stable: 'স্থিৰ', accuracyLabel: 'সঠিকতা', correctAnswers: 'শুদ্ধ উত্তৰ', activityTrend: '৭-দিনীয়া কাৰ্যকলাপৰ ধাৰা', dailyRoutine: 'দৈনিক ৰুটিন', reminderActivity: 'আজিৰ ৰিমাইণ্ডাৰৰ কাৰ্যকলাপ', done: 'সম্পূৰ্ণ', pending: 'বাকী', missed: 'মিছ হৈছে', completed: 'সম্পূৰ্ণ',
-    gameDifficulty: 'খেলৰ কঠিনতাৰ স্তৰ', difficultyDistribution: 'কাৰ্যকলাপৰ স্তৰৰ বিতৰণ', easy: 'সহজ', medium: 'মধ্যম', hard: 'কঠিন', difficultyNote: 'ডেশব’ৰ্ডে ৰোগীয়ে বৰ্তমান কোনটো খেলৰ স্তৰ অনুশীলন কৰি আছে দেখুৱায়।', recentPerformance: 'শেহতীয়া ফলাফল', lastSessions: 'শেহতীয়া ৫টা স্মৃতি-খেলৰ ছেচন', noSessions: 'এতিয়ালৈ কোনো ছেচন নাই', completeActivity: 'ফলাফল চাবলৈ এটা স্মৃতিৰ কাৰ্যকলাপ সম্পূৰ্ণ কৰক।',
-    cognitiveProfile: 'ব্যক্তিগত জ্ঞানীয় কাৰ্যকলাপৰ প্ৰ’ফাইল',
-    visualRecall: 'দৃশ্য স্মৰণ',
-    voiceRecognition: 'কণ্ঠ চিনাক্তকৰণ',
-    storyRecall: 'কাহিনী স্মৰণ',
-    objectMemory: 'বস্তু স্মৃতি',
-    sessionsWord: 'ছেচন',
-    memoryGame: 'স্মৃতি খেল', recentSession: 'শেহতীয়া ছেচন',
-    sessionWord: 'ছেচন',
-    buildingProfile: 'ব্যক্তিগত প্ৰ’ফাইল সৃষ্টি হৈ আছে', profileSubtitle: 'কাৰ্যকলাপ অনুসৰি ফলাফল', aiRecommendation: 'AI-সহায়িত কাৰ্যকলাপৰ পৰামৰ্শ', focus: 'মনোযোগ', personalMemoryLibrary: 'ব্যক্তিগত স্মৃতি লাইব্ৰেৰী', addPeoplePlaces: 'চিনাকি মানুহ, স্থান আৰু বস্তু যোগ কৰক', addMemory: 'স্মৃতি যোগ কৰক', noPersonalMemories: 'এতিয়ালৈ কোনো ব্যক্তিগত স্মৃতি নাই', addFamiliarPhotos: 'ৰোগীৰ বাবে ব্যক্তিগত স্মৃতিৰ কাৰ্যকলাপ তৈয়াৰ কৰিবলৈ চিনাকি ফটো যোগ কৰক।',
-    memoryJourney: 'স্মৃতি যাত্ৰা', journeySubtitle: 'গুৰুত্বপূৰ্ণ স্থানক ব্যক্তিগত কাহিনীভিত্তিক কাৰ্যকলাপলৈ ৰূপান্তৰ কৰক', addJourney: 'স্মৃতি যাত্ৰা যোগ কৰক', noJourneys: 'এতিয়ালৈ কোনো স্মৃতি যাত্ৰা নাই', addMeaningfulPlace: 'এটা গুৰুত্বপূৰ্ণ স্থান আৰু পৰিয়ালৰ কাহিনী যোগ কৰি ব্যক্তিগত স্মৰণৰ কাৰ্যকলাপ সৃষ্টি কৰক।', missedAlert: 'অভিভাৱকৰ মনোযোগ প্ৰয়োজন', passedGrace: 'টা ৰিমাইণ্ডাৰে ৩০ মিনিটৰ ছাড় সময় অতিক্ৰম কৰিছে।', reminder: 'ৰিমাইণ্ডাৰ', reminders: 'ৰিমাইণ্ডাৰসমূহ', scheduledFor: 'নিৰ্ধাৰিত সময়', missedBadge: 'মিছ হৈছে', caregiverInsight: 'অভিভাৱকৰ তথ্য', caregiverNote: 'অভিভাৱকৰ টোকা:', notDiagnosis: 'এই সূচকসমূহে কেৱল কাৰ্যকলাপ আৰু খেলৰ ফলাফলৰ ধাৰা দেখুৱায়। এইবোৰ কোনো চিকিৎসাজনিত ৰোগ নিৰ্ণয় নহয়।',
-    profileNote: 'এই শতাংশসমূহে কেৱল এপৰ কাৰ্যকলাপৰ ফলাফল দেখুৱায়। এইবোৰ কোনো চিকিৎসাজনিত ৰোগ নিৰ্ণয় বা ক্লিনিকেল জ্ঞানীয় স্কোৰ নহয়।',
-    recWeak: (area) => `${area} কাৰ্যকলাপ বৃদ্ধি কৰক আৰু কোমল সহায় আগবঢ়াওক।`,
-    recPriority: (weak, strong) => `${weak}ক অগ্ৰাধিকাৰ দি ${strong} অব্যাহত ৰাখক।`,
-    recBalanced: 'সন্তুলিত কাৰ্যকলাপৰ ৰুটিন বজাই ৰাখক আৰু শেহতীয়া ফলাফল লক্ষ্য কৰি থাকক.',
-    specialPlace: 'বিশেষ স্থান', with: 'সৈতে:', personalMemory: 'ব্যক্তিগত স্মৃতি', addFamiliarMemory: 'চিনাকি স্মৃতি যোগ কৰক', closeMemoryForm: 'স্মৃতিৰ ফৰ্ম বন্ধ কৰক', choosePhoto: 'ফটো বাছনি কৰক', photoHint: 'পৰিয়াল, স্থান, শখ, খাদ্য, পোহনীয়া জন্তু...', familiarVoice: 'চিনাকি কণ্ঠ', recordShortVoice: 'এই ব্যক্তিজনৰ এটা সৰু কণ্ঠ বাৰ্তা ৰেকৰ্ড কৰক', startRecording: 'ৰেকৰ্ডিং আৰম্ভ কৰক', recording: 'ৰেকৰ্ডিং চলি আছে...', stop: 'ৰখাওক', remove: 'আঁতৰাওক', memoryName: 'স্মৃতিৰ নাম', category: 'শ্ৰেণী', descriptionOptional: 'বিৱৰণ (ঐচ্ছিক)', cancel: 'বাতিল', saveMemory: 'স্মৃতি সংৰক্ষণ কৰক',
-    journeyForm: 'স্মৃতি যাত্ৰা', addSpecialPlace: 'এটা বিশেষ স্থান যোগ কৰক', closeJourney: 'স্মৃতি যাত্ৰাৰ ফৰ্ম বন্ধ কৰক', choosePlacePhoto: 'স্থানৰ ফটো বাছনি কৰক', placeHint: 'গুৰুত্বপূৰ্ণ স্থান, ভ্ৰমণ, মন্দিৰ, ঘৰ, বাগিচা...', journeyName: 'স্মৃতি যাত্ৰাৰ নাম', specialPlaceLabel: 'বিশেষ স্থান', whoWasThere: 'কোন কোন আছিল?', familyStory: 'পৰিয়ালৰ কাহিনী', storyHint: 'এই স্মৃতিৰ বিষয়ে ৩০–৬০ ছেকেণ্ডৰ এটা সৰু কাহিনী ৰেকৰ্ড কৰক', recordStory: 'কাহিনী ৰেকৰ্ড কৰক', recordingStory: 'কাহিনী ৰেকৰ্ড হৈ আছে...', storyNote: 'কাহিনীৰ টোকা (ঐচ্ছিক)', saveJourney: 'স্মৃতি যাত্ৰা সংৰক্ষণ কৰক', noReminders: 'এতিয়ালৈ কোনো ৰিমাইণ্ডাৰ নাই', dailyActivitiesAppear: 'দৈনিক কাৰ্যকলাপ ইয়াত দেখা যাব।'
-  }
-};
-
-const getCaregiverText = (language, key, ...args) => {
-  const dictionary = CAREGIVER_TEXT[language] || CAREGIVER_TEXT.en;
-  const fallback = CAREGIVER_TEXT.en[key];
-  const value = dictionary[key] ?? fallback ?? key;
-  return typeof value === 'function' ? value(...args) : value;
-};
+import {
+  getPatientProfile,
+  savePatientProfile
+} from '../../utils/patientProfileStorage';
+import PatientProfile from './PatientProfile';
 
 
 /* =========================================================
@@ -402,10 +224,27 @@ export default function CaregiverDashboard({
   onGoHome
 }) {
 
-  const patientName = settings?.userName || 'Friend';
-  const caregiverLanguage = settings?.language || 'en';
-  const ct = (key, ...args) =>
-    getCaregiverText(caregiverLanguage, key, ...args);
+  const [patientProfile, setPatientProfile] = useState(() => {
+    const savedProfile = getPatientProfile();
+    const fallbackName = settings?.userName && settings.userName !== 'Friend'
+      ? settings.userName
+      : '';
+
+    return {
+      ...savedProfile,
+      name: savedProfile.name || fallbackName
+    };
+  });
+
+  const patientName = patientProfile.name || settings?.userName || 'Friend';
+
+  const handleSavePatientProfile = (profile) => {
+    const savedProfile = savePatientProfile(profile);
+    if (!savedProfile) return null;
+
+    setPatientProfile(savedProfile);
+    return savedProfile;
+  };
 
   const [personalMemories, setPersonalMemories] = useState(
   getPersonalMemories
@@ -414,7 +253,7 @@ export default function CaregiverDashboard({
 const [showMemoryModal, setShowMemoryModal] = useState(false);
 
 const [memoryTitle, setMemoryTitle] = useState('');
-const [memoryCategory, setMemoryCategory] = useState('people');
+const [memoryCategory, setMemoryCategory] = useState('Family');
 const [memoryDescription, setMemoryDescription] = useState('');
 const [memoryImage, setMemoryImage] = useState(null);
 
@@ -680,15 +519,6 @@ const journeyRecordingTimerRef = React.useRef(null);
       0
     );
   }, [sessions]);
-
-  /* =======================================================
-     PERSONALIZED COGNITIVE ACTIVITY PROFILE
-     ======================================================= */
-
-  const cognitiveProfile = useMemo(
-    () => calculateCognitiveActivityProfile(sessions),
-    [sessions]
-  );
 
 
   /* =======================================================
@@ -992,6 +822,147 @@ const journeyRecordingTimerRef = React.useRef(null);
 
     }, [sessions]);
 
+
+  /* =======================================================
+     STRENGTHS + AREAS TO IMPROVE
+     Derived from recent activity performance.
+     These are app-performance observations, not diagnosis.
+     ======================================================= */
+
+  const performanceInsights = useMemo(() => {
+    if (!sessions.length) {
+      return {
+        strengths: [],
+        improvements: [
+          {
+            label: 'Build a baseline',
+            detail: 'Complete a few activities so Cognicode can identify meaningful performance patterns.'
+          }
+        ],
+        focus: 'Continue regular activities to build a clearer profile.'
+      };
+    }
+
+    const recent = sessions.slice(0, 5);
+
+    const average = (values) =>
+      values.length
+        ? values.reduce((sum, value) => sum + value, 0) / values.length
+        : 0;
+
+    const accuracy = average(
+      recent.map((session) => Number(session.accuracy || 0))
+    );
+
+    const responseSeconds = average(
+      recent
+        .map((session) => Number(session.responseTimeMs || 0) / 1000)
+        .filter((value) => value > 0)
+    );
+
+    const incorrectSelections = recent.reduce(
+      (sum, session) =>
+        sum + Number(session.incorrectCount || 0),
+      0
+    );
+
+    const missedItems = recent.reduce(
+      (sum, session) =>
+        sum + Number(session.missedCount || 0),
+      0
+    );
+
+    const strengthList = [];
+    const improvementList = [];
+
+    // Accuracy / recall
+    if (accuracy >= 80) {
+      strengthList.push({
+        label: 'Recall Accuracy',
+        detail: `Recent activities average ${Math.round(accuracy)}% accuracy.`
+      });
+    } else if (accuracy < 65) {
+      improvementList.push({
+        label: 'Recall Accuracy',
+        detail: `Recent activities average ${Math.round(accuracy)}% accuracy.`
+      });
+    }
+
+    // Response pace
+    if (responseSeconds > 0 && responseSeconds <= 8) {
+      strengthList.push({
+        label: 'Response Pace',
+        detail: 'Responses are generally quick and comfortable.'
+      });
+    } else if (responseSeconds >= 15) {
+      improvementList.push({
+        label: 'Response Pace',
+        detail: 'Some activities are taking longer to complete; allow a little more time and encouragement.'
+      });
+    }
+
+    // Selection accuracy
+    if (incorrectSelections === 0) {
+      strengthList.push({
+        label: 'Choice Accuracy',
+        detail: 'No extra choices were recorded in the recent sessions.'
+      });
+    } else if (incorrectSelections >= 3) {
+      improvementList.push({
+        label: 'Choice Accuracy',
+        detail: `${incorrectSelections} extra selections were recorded across the recent sessions.`
+      });
+    }
+
+    // Missed recall
+    if (missedItems >= 3) {
+      improvementList.push({
+        label: 'Recall Completeness',
+        detail: `${missedItems} target items were missed across the recent sessions.`
+      });
+    } else if (missedItems === 0) {
+      strengthList.push({
+        label: 'Recall Completeness',
+        detail: 'All target items were recalled in the recent sessions.'
+      });
+    }
+
+    // Avoid an empty strengths panel when data is limited.
+    if (!strengthList.length) {
+      strengthList.push({
+        label: 'Activity Engagement',
+        detail: 'The patient is completing activities and building a useful performance baseline.'
+      });
+    }
+
+    // Avoid an empty improvement panel when performance is solid.
+    if (!improvementList.length) {
+      improvementList.push({
+        label: 'Keep building consistency',
+        detail: 'Recent activity is looking steady. Continue regular practice and monitoring.'
+      });
+    }
+
+    // Main focus: choose the most actionable improvement.
+    let focus = 'Maintain a balanced activity routine and continue monitoring recent performance.';
+
+    if (improvementList[0]?.label === 'Recall Accuracy') {
+      focus = 'Use shorter recall rounds and encourage a little more looking time before answering.';
+    } else if (improvementList[0]?.label === 'Recall Completeness') {
+      focus = 'Practice with a small number of familiar objects before increasing the challenge.';
+    } else if (improvementList[0]?.label === 'Choice Accuracy') {
+      focus = 'Encourage the patient to pause briefly and choose only the objects they remember seeing.';
+    } else if (improvementList[0]?.label === 'Response Pace') {
+      focus = 'Allow extra time and keep the activity calm and unhurried.';
+    }
+
+    return {
+      strengths: strengthList.slice(0, 3),
+      improvements: improvementList.slice(0, 3),
+      focus
+    };
+  }, [sessions]);
+
   /* =======================================================
      CAREGIVER INSIGHT
      ======================================================= */
@@ -1046,39 +1017,6 @@ const journeyRecordingTimerRef = React.useRef(null);
       patientName
     ]);
 
-
-
-  const localizedInsight = useMemo(() => {
-    if (!sessions.length) {
-      return {
-        title: ct('gettingStarted'),
-        message: ct('continueRegular'),
-        icon: '🌱'
-      };
-    }
-
-    if (performance.status === 'improving') {
-      return {
-        title: ct('positiveProgress'),
-        message: ct('continueRegular'),
-        icon: '🌟'
-      };
-    }
-
-    if (performance.status === 'attention') {
-      return {
-        title: ct('keepEye'),
-        message: ct('continueRegular'),
-        icon: '💡'
-      };
-    }
-
-    return {
-      title: ct('steadyActivity'),
-      message: ct('stableMessage'),
-      icon: '🌿'
-    };
-  }, [sessions.length, performance.status, performance.difference, caregiverLanguage]);
 
   /* =======================================================
      REMINDER ICON
@@ -1154,7 +1092,7 @@ const journeyRecordingTimerRef = React.useRef(null);
           type="button"
         >
           <ArrowLeft size={22} />
-          <span>{ct('backHome')}</span>
+          <span>Back to Home</span>
         </button>
 
 
@@ -1166,11 +1104,11 @@ const journeyRecordingTimerRef = React.useRef(null);
 
           <div>
             <h1>
-              {ct('dashboard')}
+              Caregiver Dashboard
             </h1>
 
             <p>
-              {ct('dashboardSubtitle')}
+              A simple overview of daily activity & cognitive engagement
             </p>
           </div>
 
@@ -1190,15 +1128,16 @@ const journeyRecordingTimerRef = React.useRef(null);
           <div className="caregiver-hero-text">
 
             <span className="caregiver-eyebrow">
-              {ct('patientOverview')}
+              PATIENT OVERVIEW
             </span>
 
             <h2>
-              {ct('goodToSee', patientName)}
+              Good to see you, {patientName}! 👋
             </h2>
 
             <p>
-              {ct('todayOverview')}
+              Here's a quick look at today's
+              cognitive activities and daily routine.
             </p>
 
 
@@ -1206,7 +1145,7 @@ const journeyRecordingTimerRef = React.useRef(null);
 
               <span className="caregiver-status-dot"></span>
 
-              {ct('monitoringActive')}
+              Monitoring Active
 
             </div>
 
@@ -1225,19 +1164,19 @@ const journeyRecordingTimerRef = React.useRef(null);
           <div>
             <Brain size={18} />
             <span>{totalGames}</span>
-            <small>{ct('sessions')}</small>
+            <small>Sessions</small>
           </div>
 
           <div>
             <Target size={18} />
             <span>{averageAccuracy}%</span>
-            <small>{ct('accuracy')}</small>
+            <small>Accuracy</small>
           </div>
 
           <div>
             <Clock size={18} />
             <span>{averageResponseTime}s</span>
-            <small>{ct('response')}</small>
+            <small>Response</small>
           </div>
 
           <div>
@@ -1248,7 +1187,7 @@ const journeyRecordingTimerRef = React.useRef(null);
                 totalGames + 1
               )}
             </span>
-            <small>{ct('dayStreak')}</small>
+            <small>Day Streak</small>
           </div>
 
         </div>
@@ -1275,7 +1214,7 @@ const journeyRecordingTimerRef = React.useRef(null);
 
           <div>
 
-            <span>{ct('totalSessions')}</span>
+            <span>Total Sessions</span>
 
             <strong>
               {totalGames}
@@ -1302,7 +1241,7 @@ const journeyRecordingTimerRef = React.useRef(null);
 
           <div>
 
-            <span>{ct('averageAccuracy')}</span>
+            <span>Average Accuracy</span>
 
             <strong>
               {averageAccuracy}%
@@ -1329,7 +1268,7 @@ const journeyRecordingTimerRef = React.useRef(null);
 
           <div>
 
-            <span>{ct('responseSpeed')}</span>
+            <span>Response Speed</span>
 
             <strong>
               {averageResponseTime}s
@@ -1356,7 +1295,7 @@ const journeyRecordingTimerRef = React.useRef(null);
 
           <div>
 
-            <span>{ct('activityStreak')}</span>
+            <span>Activity Streak</span>
 
             <strong>
               {Math.min(
@@ -1400,11 +1339,11 @@ const journeyRecordingTimerRef = React.useRef(null);
             <div>
 
               <h2>
-                {ct('cognitiveProgress')}
+                Cognitive Progress
               </h2>
 
               <p>
-                {ct('recentGameOverview')}
+                Recent game-performance overview
               </p>
 
             </div>
@@ -1440,15 +1379,11 @@ const journeyRecordingTimerRef = React.useRef(null);
             <div>
 
               <strong>
-                {ct(performance.status)}
+                {performance.label}
               </strong>
 
               <p>
-                {performance.difference >= 5
-                  ? ct('improvedBy', performance.difference)
-                  : performance.difference <= -5
-                  ? ct('decreasedBy', Math.abs(performance.difference))
-                  : ct('stableMessage')}
+                {performance.message}
               </p>
 
             </div>
@@ -1463,7 +1398,7 @@ const journeyRecordingTimerRef = React.useRef(null);
             <div className="caregiver-progress-label">
 
               <span>
-                {ct('accuracyLabel')}
+                Accuracy
               </span>
 
               <strong>
@@ -1494,7 +1429,7 @@ const journeyRecordingTimerRef = React.useRef(null);
             <div className="caregiver-progress-label">
 
               <span>
-                {ct('correctAnswers')}
+                Correct Answers
               </span>
 
               <strong>
@@ -1529,7 +1464,7 @@ const journeyRecordingTimerRef = React.useRef(null);
 
               <span>
                 <BarChart3 size={18} />
-                {ct('activityTrend')}
+                7-Day Activity Trend
               </span>
 
             </div>
@@ -1601,11 +1536,11 @@ const journeyRecordingTimerRef = React.useRef(null);
             <div>
 
               <h2>
-                {ct('dailyRoutine')}
+                Daily Routine
               </h2>
 
               <p>
-                {ct('reminderActivity')}
+                Today's reminder activity
               </p>
 
             </div>
@@ -1664,7 +1599,7 @@ const journeyRecordingTimerRef = React.useRef(null);
                             size={18}
                           />
                           <span>
-                            {ct('done')}
+                            Done
                           </span>
                         </>
                       )}
@@ -1677,7 +1612,7 @@ const journeyRecordingTimerRef = React.useRef(null);
                             size={18}
                           />
                           <span>
-                            {ct('pending')}
+                            Pending
                           </span>
                         </>
                       )}
@@ -1690,7 +1625,7 @@ const journeyRecordingTimerRef = React.useRef(null);
                             size={18}
                           />
                           <span>
-                            {ct('missed')}
+                            Missed
                           </span>
                         </>
                       )}
@@ -1713,7 +1648,7 @@ const journeyRecordingTimerRef = React.useRef(null);
                 </strong>
 
                 <p>
-                  {ct('dailyActivitiesAppear')}
+                  Daily activities will appear here.
                 </p>
 
               </div>
@@ -1739,7 +1674,7 @@ const journeyRecordingTimerRef = React.useRef(null);
                 </strong>
 
                 <span>
-                  {ct('completed')}
+                  Completed
                 </span>
 
               </div>
@@ -1758,7 +1693,7 @@ const journeyRecordingTimerRef = React.useRef(null);
                 </strong>
 
                 <span>
-                  {ct('pending')}
+                  Pending
                 </span>
 
               </div>
@@ -1777,7 +1712,7 @@ const journeyRecordingTimerRef = React.useRef(null);
                 </strong>
 
                 <span>
-                  {ct('missed')}
+                  Missed
                 </span>
 
               </div>
@@ -1816,11 +1751,11 @@ const journeyRecordingTimerRef = React.useRef(null);
             <div>
 
               <h2>
-                {ct('recentPerformance')}
+                Recent Performance
               </h2>
 
               <p>
-                {ct('lastSessions')}
+                Last 5 memory-game sessions
               </p>
 
             </div>
@@ -1860,14 +1795,14 @@ const journeyRecordingTimerRef = React.useRef(null);
                               .toUpperCase() +
                             session.difficulty
                               .slice(1)
-                          : ct('memoryGame')}
+                          : 'Memory Game'}
 
                       </strong>
 
                       <span>
 
                         {session.dateStr ||
-                          ct('recentSession')}
+                          'Recent session'}
 
                       </span>
 
@@ -1900,11 +1835,11 @@ const journeyRecordingTimerRef = React.useRef(null);
                 <Puzzle size={42} />
 
                 <strong>
-                  {ct('noSessions')}
+                  No sessions yet
                 </strong>
 
                 <p>
-                  {ct('completeActivity')}
+                  Complete a memory activity to see performance here.
                 </p>
 
               </div>
@@ -1955,7 +1890,7 @@ const journeyRecordingTimerRef = React.useRef(null);
               <div className="caregiver-difficulty-top">
 
                 <span>
-                  🟢 {ct('easy')}
+                  🟢 Easy
                 </span>
 
                 <strong>
@@ -1991,7 +1926,7 @@ const journeyRecordingTimerRef = React.useRef(null);
               <div className="caregiver-difficulty-top">
 
                 <span>
-                  🟡 {ct('medium')}
+                  🟡 Medium
                 </span>
 
                 <strong>
@@ -2027,7 +1962,7 @@ const journeyRecordingTimerRef = React.useRef(null);
               <div className="caregiver-difficulty-top">
 
                 <span>
-                  🔴 {ct('hard')}
+                  🔴 Hard
                 </span>
 
                 <strong>
@@ -2064,7 +1999,8 @@ const journeyRecordingTimerRef = React.useRef(null);
 
             <p>
 
-              {ct('difficultyNote')}
+              The dashboard shows which game levels
+              the patient is currently practicing.
 
             </p>
 
@@ -2099,275 +2035,13 @@ const journeyRecordingTimerRef = React.useRef(null);
 
 
       {/* =================================================
-          PERSONALIZED COGNITIVE ACTIVITY PROFILE
+          PATIENT PROFILE
       ================================================= */}
 
-      <section className="caregiver-large-panel caregiver-cognitive-profile-panel">
-        <div className="caregiver-panel-heading">
-          <div className="caregiver-heading-icon purple">
-            <Brain size={24} />
-          </div>
-
-          <div>
-            <h2>{ct('cognitiveProfile')}</h2>
-            <p>{ct('profileSubtitle')}</p>
-          </div>
-        </div>
-
-        <div
-          className="caregiver-profile-grid"
-          style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
-            gap: '18px',
-            marginTop: '22px',
-            width: '100%'
-          }}
-        >
-          {[
-            'visualRecall',
-            'voiceRecognition',
-            'storyRecall',
-            'objectMemory'
-          ].map((key) => {
-            const item = cognitiveProfile[key];
-            const score = item?.score;
-
-            return (
-              <div
-                className="caregiver-profile-card"
-                key={key}
-                style={{
-                  width: '100%',
-                  minWidth: 0,
-                  padding: '20px',
-                  borderRadius: '18px',
-                  background: '#ffffff',
-                  border: '1px solid #e2e8f0',
-                  boxSizing: 'border-box'
-                }}
-              >
-                <div
-                  className="caregiver-profile-top"
-                  style={{
-                    display: 'grid',
-                    gridTemplateColumns: '44px minmax(0, 1fr) auto',
-                    alignItems: 'center',
-                    columnGap: '12px',
-                    minHeight: '44px'
-                  }}
-                >
-                  <span
-                    className="caregiver-profile-icon"
-                    style={{
-                      width: '44px',
-                      height: '44px',
-                      display: 'grid',
-                      placeItems: 'center',
-                      fontSize: '24px',
-                      lineHeight: 1,
-                      borderRadius: '12px',
-                      background: '#f8fafc'
-                    }}
-                  >
-                    {item?.icon}
-                  </span>
-
-                  <div
-                    style={{
-                      minWidth: 0,
-                      display: 'flex',
-                      flexDirection: 'column',
-                      gap: '4px'
-                    }}
-                  >
-                    <strong
-                      style={{
-                        display: 'block',
-                        fontSize: '1rem',
-                        lineHeight: 1.25,
-                        whiteSpace: 'nowrap',
-                        overflow: 'hidden',
-                        textOverflow: 'ellipsis'
-                      }}
-                    >
-                      {ct(key)}
-                    </strong>
-                    <small
-                      style={{
-                        display: 'block',
-                        fontSize: '0.85rem',
-                        lineHeight: 1.2,
-                        color: '#64748b'
-                      }}
-                    >
-                      {item?.sessions || 0}{' '}
-                      {(item?.sessions || 0) === 1
-                        ? ct('sessionWord')
-                        : ct('sessionsWord')}
-                    </small>
-                  </div>
-
-                  <span
-                    className="caregiver-profile-score"
-                    style={{
-                      minWidth: '58px',
-                      textAlign: 'right',
-                      fontSize: '1.15rem',
-                      fontWeight: 800,
-                      lineHeight: 1
-                    }}
-                  >
-                    {typeof score === 'number'
-                      ? `${score}%`
-                      : '—'}
-                  </span>
-                </div>
-
-                <div
-                  className="caregiver-progress-track"
-                  style={{
-                    width: '100%',
-                    height: '10px',
-                    marginTop: '16px',
-                    overflow: 'hidden',
-                    borderRadius: '999px',
-                    background: '#e2e8f0'
-                  }}
-                >
-                  <div
-                    className="caregiver-progress-fill accuracy"
-                    style={{
-                      width:
-                        typeof score === 'number'
-                          ? `${Math.min(
-                              100,
-                              Math.max(0, score)
-                            )}%`
-                          : '0%',
-                      height: '100%',
-                      borderRadius: 'inherit',
-                      background: 'linear-gradient(90deg, #38bdf8, #6366f1)'
-                    }}
-                  />
-                </div>
-              </div>
-            );
-          })}
-        </div>
-
-        <div
-          className="caregiver-ai-recommendation"
-          style={{
-            display: 'grid',
-            gridTemplateColumns: '48px minmax(0, 1fr)',
-            gap: '14px',
-            alignItems: 'start',
-            marginTop: '22px',
-            padding: '20px',
-            borderRadius: '18px',
-            boxSizing: 'border-box'
-          }}
-        >
-          <div
-            className="caregiver-ai-recommendation-icon"
-            style={{
-              width: '48px',
-              height: '48px',
-              display: 'grid',
-              placeItems: 'center',
-              fontSize: '24px',
-              lineHeight: 1,
-              borderRadius: '14px'
-            }}
-          >
-            ✨
-          </div>
-
-          <div style={{ minWidth: 0 }}>
-            <span>{ct('aiRecommendation')}</span>
-
-            <h3>
-              {cognitiveProfile.focusArea
-                ? `${ct('focus')}: ${ct(cognitiveProfile.focusArea)}`
-                : ct('buildingProfile')}
-            </h3>
-
-            <p>
-              {(() => {
-                if (!cognitiveProfile.focusArea) {
-                  return ct('recBalanced');
-                }
-
-                const scores = [
-                  'visualRecall',
-                  'voiceRecognition',
-                  'storyRecall',
-                  'objectMemory'
-                ]
-                  .map((key) => ({
-                    key,
-                    score: cognitiveProfile[key]?.score
-                  }))
-                  .filter((item) => typeof item.score === 'number');
-
-                if (!scores.length) {
-                  return ct('recBalanced');
-                }
-
-                const weakest = scores.reduce((a, b) =>
-                  b.score < a.score ? b : a
-                );
-
-                const strongest = scores.reduce((a, b) =>
-                  b.score > a.score ? b : a
-                );
-
-                if (weakest.score < 60) {
-                  return ct('recWeak', ct(weakest.key));
-                }
-
-                if (
-                  scores.length >= 2 &&
-                  strongest.score - weakest.score >= 15
-                ) {
-                  return ct(
-                    'recPriority',
-                    ct(weakest.key),
-                    ct(strongest.key)
-                  );
-                }
-
-                return ct('recBalanced');
-              })()}
-            </p>
-          </div>
-        </div>
-
-        <div className="caregiver-profile-note">
-          <Activity size={18} />
-          <span>
-            {ct('profileNote')}
-          </span>
-        </div>
-      </section>
-
-
-      <style>{`
-        @media (max-width: 820px) {
-          .caregiver-profile-grid {
-            grid-template-columns: 1fr !important;
-          }
-        }
-        @media (max-width: 560px) {
-          .caregiver-profile-top {
-            grid-template-columns: 40px minmax(0, 1fr) auto !important;
-          }
-          .caregiver-profile-card {
-            padding: 16px !important;
-          }
-        }
-      `}</style>
+      <PatientProfile
+        profile={patientProfile}
+        onSave={handleSavePatientProfile}
+      />
 
       {/* =================================================
           PERSONAL MEMORY LIBRARY
@@ -2380,8 +2054,8 @@ const journeyRecordingTimerRef = React.useRef(null);
               <Heart size={24} />
             </div>
             <div>
-              <h2>{ct('personalMemoryLibrary')}</h2>
-              <p>{ct('addPeoplePlaces')}</p>
+              <h2>Personal Memory Library</h2>
+              <p>Add familiar people, places and things</p>
             </div>
           </div>
 
@@ -2391,7 +2065,7 @@ const journeyRecordingTimerRef = React.useRef(null);
             onClick={() => setShowMemoryModal(true)}
           >
             <span>＋</span>
-            {ct('addMemory')}
+            Add Memory
           </button>
         </div>
 
@@ -2409,14 +2083,7 @@ const journeyRecordingTimerRef = React.useRef(null);
 
                 <div className="caregiver-memory-info">
                   <span className="caregiver-memory-category">
-                    {memory.category === 'people' ||
-                    memory.category === 'Family' ||
-                    memory.category === 'Friends'
-                      ? '❤️ Favourite People'
-                      : memory.category === 'food' ||
-                        memory.category === 'Food'
-                      ? '🍛 Favourite Food'
-                      : '⭐ Favourite Things'}
+                    {memory.category}
                   </span>
                   <h3>{memory.title}</h3>
                   {memory.description && <p>{memory.description}</p>}
@@ -2440,9 +2107,9 @@ const journeyRecordingTimerRef = React.useRef(null);
           <div className="caregiver-memory-empty">
             <div className="caregiver-memory-empty-icon">📸</div>
             <div>
-              <strong>{ct('noPersonalMemories')}</strong>
+              <strong>No personal memories added yet</strong>
               <p>
-                {ct('addFamiliarPhotos')}
+                Add familiar photos to create personalized memory activities for the patient.
               </p>
             </div>
           </div>
@@ -2460,8 +2127,8 @@ const journeyRecordingTimerRef = React.useRef(null);
               <Heart size={24} />
             </div>
             <div>
-              <h2>{ct('memoryJourney')}</h2>
-              <p>{ct('journeySubtitle')}</p>
+              <h2>Memory Journey</h2>
+              <p>Turn meaningful places into personal story activities</p>
             </div>
           </div>
 
@@ -2471,7 +2138,7 @@ const journeyRecordingTimerRef = React.useRef(null);
             onClick={() => setShowJourneyModal(true)}
           >
             <span>＋</span>
-            {ct('addJourney')}
+            Add Memory Journey
           </button>
         </div>
 
@@ -2497,14 +2164,14 @@ const journeyRecordingTimerRef = React.useRef(null);
 
                 <div className="caregiver-memory-info">
                   <span className="caregiver-memory-category">
-                    📍 {journey.place || ct('specialPlace')}
+                    📍 {journey.place || 'Special Place'}
                   </span>
 
                   <h3>{journey.title}</h3>
 
                   {journey.people?.length > 0 && (
                     <p>
-                      <strong>{ct('with')}</strong>{' '}
+                      <strong>With:</strong>{' '}
                       {journey.people.join(', ')}
                     </p>
                   )}
@@ -2547,9 +2214,10 @@ const journeyRecordingTimerRef = React.useRef(null);
               🌄
             </div>
             <div>
-              <strong>{ct('noJourneys')}</strong>
+              <strong>No Memory Journeys yet</strong>
               <p>
-                {ct('addMeaningfulPlace')}
+                Add a meaningful place and a family story to create
+                a personalized recall experience.
               </p>
             </div>
           </div>
@@ -2566,8 +2234,8 @@ const journeyRecordingTimerRef = React.useRef(null);
           <div className="caregiver-memory-modal">
             <div className="caregiver-memory-modal-header">
               <div>
-                <span>{ct('journeyForm')}</span>
-                <h2>{ct('addSpecialPlace')}</h2>
+                <span>MEMORY JOURNEY</span>
+                <h2>Add a Special Place</h2>
               </div>
 
               <button
@@ -2577,7 +2245,7 @@ const journeyRecordingTimerRef = React.useRef(null);
                   setShowJourneyModal(false);
                 }}
                 className="caregiver-memory-close"
-                aria-label={ct('closeJourney')}
+                aria-label="Close Memory Journey form"
               >
                 ×
               </button>
@@ -2595,9 +2263,9 @@ const journeyRecordingTimerRef = React.useRef(null);
                   <div className="caregiver-upload-icon">
                     📍
                   </div>
-                  <strong>{ct('choosePlacePhoto')}</strong>
+                  <strong>Choose a place photo</strong>
                   <span>
-                    {ct('placeHint')}
+                    A meaningful place, trip, temple, home, garden...
                   </span>
                 </>
               )}
@@ -2621,7 +2289,7 @@ const journeyRecordingTimerRef = React.useRef(null);
             </label>
 
             <label className="caregiver-memory-field">
-              <span>{ct('journeyName')}</span>
+              <span>Memory Journey name</span>
               <input
                 type="text"
                 value={journeyTitle}
@@ -2633,7 +2301,7 @@ const journeyRecordingTimerRef = React.useRef(null);
             </label>
 
             <label className="caregiver-memory-field">
-              <span>{ct('specialPlaceLabel')}</span>
+              <span>Special place</span>
               <input
                 type="text"
                 value={journeyPlace}
@@ -2645,7 +2313,7 @@ const journeyRecordingTimerRef = React.useRef(null);
             </label>
 
             <div className="caregiver-memory-field">
-              <span>{ct('whoWasThere')}</span>
+              <span>Who was there?</span>
 
               <div
                 style={{
@@ -2709,9 +2377,10 @@ const journeyRecordingTimerRef = React.useRef(null);
                 </div>
 
                 <div>
-                  <strong>{ct('familyStory')}</strong>
+                  <strong>Family Story</strong>
                   <span>
-                    {ct('storyHint')}
+                    Record a short 30–60 second story about this
+                    memory
                   </span>
                 </div>
               </div>
@@ -2723,7 +2392,7 @@ const journeyRecordingTimerRef = React.useRef(null);
                   onClick={startJourneyRecording}
                 >
                   <Mic size={20} />
-                  {ct('recordStory')}
+                  Record Story
                 </button>
               )}
 
@@ -2731,7 +2400,7 @@ const journeyRecordingTimerRef = React.useRef(null);
                 <div className="caregiver-recording-box">
                   <div className="caregiver-recording-indicator">
                     <span className="recording-dot"></span>
-                    {ct('recordingStory')}
+                    Recording story...
                   </div>
 
                   <strong>
@@ -2752,7 +2421,7 @@ const journeyRecordingTimerRef = React.useRef(null);
                     onClick={stopJourneyRecording}
                   >
                     <Square size={18} />
-                    {ct('stop')}
+                    Stop
                   </button>
                 </div>
               )}
@@ -2770,7 +2439,7 @@ const journeyRecordingTimerRef = React.useRef(null);
                     onClick={removeJourneyRecording}
                   >
                     <Trash2 size={18} />
-                    {ct('remove')}
+                    Remove
                   </button>
                 </div>
               )}
@@ -2778,7 +2447,7 @@ const journeyRecordingTimerRef = React.useRef(null);
 
             <label className="caregiver-memory-field">
               <span>
-                {ct('storyNote')}
+                Story note <small>(optional)</small>
               </span>
               <textarea
                 value={journeyDescription}
@@ -2801,7 +2470,7 @@ const journeyRecordingTimerRef = React.useRef(null);
                   setShowJourneyModal(false);
                 }}
               >
-                {ct('cancel')}
+                Cancel
               </button>
 
               <button
@@ -2849,7 +2518,7 @@ const journeyRecordingTimerRef = React.useRef(null);
                   setShowJourneyModal(false);
                 }}
               >
-                {ct('saveJourney')}
+                Save Memory Journey
               </button>
             </div>
           </div>
@@ -2866,8 +2535,8 @@ const journeyRecordingTimerRef = React.useRef(null);
           <div className="caregiver-memory-modal">
             <div className="caregiver-memory-modal-header">
               <div>
-                <span>{ct('personalMemory')}</span>
-                <h2>{ct('addFamiliarMemory')}</h2>
+                <span>PERSONAL MEMORY</span>
+                <h2>Add a Familiar Memory</h2>
               </div>
 
               <button
@@ -2877,7 +2546,7 @@ const journeyRecordingTimerRef = React.useRef(null);
                   setShowMemoryModal(false);
                 }}
                 className="caregiver-memory-close"
-                aria-label={ct('closeMemoryForm')}
+                aria-label="Close memory form"
               >
                 ×
               </button>
@@ -2893,8 +2562,8 @@ const journeyRecordingTimerRef = React.useRef(null);
               ) : (
                 <>
                   <div className="caregiver-upload-icon">📷</div>
-                  <strong>{ct('choosePhoto')}</strong>
-                  <span>{ct('photoHint')}</span>
+                  <strong>Choose a photo</strong>
+                  <span>Family, places, hobbies, food, pets...</span>
                 </>
               )}
 
@@ -2912,74 +2581,72 @@ const journeyRecordingTimerRef = React.useRef(null);
               />
             </label>
 
-            {/* FAMILIAR VOICE — only for Favourite People */}
-            {memoryCategory === 'people' && (
-              <div className="caregiver-memory-voice-section">
-                <div className="caregiver-memory-voice-title">
-                  <div className="caregiver-memory-voice-icon">
-                    <Mic size={22} />
-                  </div>
-
-                  <div>
-                    <strong>{ct('familiarVoice')}</strong>
-                    <span>
-                      {ct('recordShortVoice')}
-                    </span>
-                  </div>
+            {/* FAMILIAR VOICE */}
+            <div className="caregiver-memory-voice-section">
+              <div className="caregiver-memory-voice-title">
+                <div className="caregiver-memory-voice-icon">
+                  <Mic size={22} />
                 </div>
 
-                {!isRecording && !memoryAudio && (
+                <div>
+                  <strong>Familiar Voice</strong>
+                  <span>
+                    Record a short voice message from this person
+                  </span>
+                </div>
+              </div>
+
+              {!isRecording && !memoryAudio && (
+                <button
+                  type="button"
+                  className="caregiver-record-btn"
+                  onClick={startVoiceRecording}
+                >
+                  <Mic size={20} />
+                  Start Recording
+                </button>
+              )}
+
+              {isRecording && (
+                <div className="caregiver-recording-box">
+                  <div className="caregiver-recording-indicator">
+                    <span className="recording-dot"></span>
+                    Recording...
+                  </div>
+
+                  <strong>
+                    00:{String(recordingTime).padStart(2, '0')}
+                  </strong>
+
                   <button
                     type="button"
-                    className="caregiver-record-btn"
-                    onClick={startVoiceRecording}
+                    className="caregiver-stop-recording-btn"
+                    onClick={stopVoiceRecording}
                   >
-                    <Mic size={20} />
-                    {ct('startRecording')}
+                    <Square size={18} />
+                    Stop
                   </button>
-                )}
+                </div>
+              )}
 
-                {isRecording && (
-                  <div className="caregiver-recording-box">
-                    <div className="caregiver-recording-indicator">
-                      <span className="recording-dot"></span>
-                      {ct('recording')}
-                    </div>
+              {!isRecording && memoryAudio && (
+                <div className="caregiver-recorded-audio">
+                  <audio controls src={memoryAudio} />
 
-                    <strong>
-                      00:{String(recordingTime).padStart(2, '0')}
-                    </strong>
-
-                    <button
-                      type="button"
-                      className="caregiver-stop-recording-btn"
-                      onClick={stopVoiceRecording}
-                    >
-                      <Square size={18} />
-                      {ct('stop')}
-                    </button>
-                  </div>
-                )}
-
-                {!isRecording && memoryAudio && (
-                  <div className="caregiver-recorded-audio">
-                    <audio controls src={memoryAudio} />
-
-                    <button
-                      type="button"
-                      className="caregiver-remove-audio-btn"
-                      onClick={removeVoiceRecording}
-                    >
-                      <Trash2 size={18} />
-                      {ct('remove')}
-                    </button>
-                  </div>
-                )}
-              </div>
-            )}
+                  <button
+                    type="button"
+                    className="caregiver-remove-audio-btn"
+                    onClick={removeVoiceRecording}
+                  >
+                    <Trash2 size={18} />
+                    Remove
+                  </button>
+                </div>
+              )}
+            </div>
 
             <label className="caregiver-memory-field">
-              <span>{ct('memoryName')}</span>
+              <span>Memory name</span>
               <input
                 type="text"
                 value={memoryTitle}
@@ -2989,27 +2656,23 @@ const journeyRecordingTimerRef = React.useRef(null);
             </label>
 
             <label className="caregiver-memory-field">
-              <span>{ct('category')}</span>
+              <span>Category</span>
               <select
                 value={memoryCategory}
-                onChange={(event) => {
-                  const nextCategory = event.target.value;
-
-                  if (nextCategory !== 'people' && memoryAudio) {
-                    removeVoiceRecording();
-                  }
-
-                  setMemoryCategory(nextCategory);
-                }}
+                onChange={(event) => setMemoryCategory(event.target.value)}
               >
-                <option value="people">❤️ Favourite People</option>
-                <option value="food">🍛 Favourite Food</option>
-                <option value="things">⭐ Favourite Things</option>
+                <option value="Family">Family</option>
+                <option value="Friends">Friends</option>
+                <option value="Place">Place</option>
+                <option value="Hobby">Hobby</option>
+                <option value="Food">Food</option>
+                <option value="Pet">Pet</option>
+                <option value="Other">Other</option>
               </select>
             </label>
 
             <label className="caregiver-memory-field">
-              <span>{ct('descriptionOptional')}</span>
+              <span>Description <small>(optional)</small></span>
               <textarea
                 value={memoryDescription}
                 onChange={(event) => setMemoryDescription(event.target.value)}
@@ -3027,7 +2690,7 @@ const journeyRecordingTimerRef = React.useRef(null);
                   setShowMemoryModal(false);
                 }}
               >
-                {ct('cancel')}
+                Cancel
               </button>
 
               <button
@@ -3047,7 +2710,7 @@ const journeyRecordingTimerRef = React.useRef(null);
 
                   setPersonalMemories((current) => [newMemory, ...current]);
                   setMemoryTitle('');
-                  setMemoryCategory('people');
+                  setMemoryCategory('Family');
                   setMemoryDescription('');
                   setMemoryImage(null);
                   setMemoryAudio(null);
@@ -3055,13 +2718,96 @@ const journeyRecordingTimerRef = React.useRef(null);
                   setShowMemoryModal(false);
                 }}
               >
-                {ct('saveMemory')}
+                Save Memory
               </button>
             </div>
           </div>
         </div>
       )}
 
+
+
+      {/* =================================================
+          STRENGTHS + AREAS TO IMPROVE
+      ================================================= */}
+      <section className="caregiver-performance-insights">
+        <div className="caregiver-performance-insights-header">
+          <div className="caregiver-panel-heading">
+            <div className="caregiver-heading-icon blue">
+              <Brain size={24} />
+            </div>
+
+            <div>
+              <h2>Performance Insights</h2>
+              <p>Recent activity strengths and areas to improve</p>
+            </div>
+          </div>
+
+          <span className="caregiver-performance-note">
+            Activity-based, not a medical diagnosis
+          </span>
+        </div>
+
+        <div className="caregiver-performance-insights-grid">
+          <div className="caregiver-performance-column strengths">
+            <div className="caregiver-performance-column-title">
+              <CheckCircle size={20} />
+              <span>Strengths</span>
+            </div>
+
+            <div className="caregiver-performance-list">
+              {performanceInsights.strengths.map((item, index) => (
+                <div
+                  className="caregiver-performance-item"
+                  key={`strength-${item.label}-${index}`}
+                >
+                  <div className="caregiver-performance-item-icon">
+                    ✓
+                  </div>
+
+                  <div>
+                    <strong>{item.label}</strong>
+                    <p>{item.detail}</p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div className="caregiver-performance-column improvements">
+            <div className="caregiver-performance-column-title">
+              <Target size={20} />
+              <span>Areas to improve</span>
+            </div>
+
+            <div className="caregiver-performance-list">
+              {performanceInsights.improvements.map((item, index) => (
+                <div
+                  className="caregiver-performance-item"
+                  key={`improvement-${item.label}-${index}`}
+                >
+                  <div className="caregiver-performance-item-icon">
+                    →
+                  </div>
+
+                  <div>
+                    <strong>{item.label}</strong>
+                    <p>{item.detail}</p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        <div className="caregiver-performance-focus">
+          <Sparkles size={22} />
+          <div>
+            <strong>Recommended focus</strong>
+            <p>{performanceInsights.focus}</p>
+          </div>
+        </div>
+      </section>
 
       {/* =================================================
           CAREGIVER INSIGHT
@@ -3079,15 +2825,15 @@ const journeyRecordingTimerRef = React.useRef(null);
         <div className="caregiver-insight-content">
 
           <span>
-            {ct('caregiverInsight')}
+            CAREGIVER INSIGHT
           </span>
 
           <h2>
-            {localizedInsight.title}
+            {caregiverInsight.title}
           </h2>
 
           <p>
-            {localizedInsight.message}
+            {caregiverInsight.message}
           </p>
 
         </div>
@@ -3121,17 +2867,18 @@ const journeyRecordingTimerRef = React.useRef(null);
             <div>
 
               <h2>
-                {ct('missedAlert')}
+                Caregiver Attention Required
               </h2>
 
               <p>
                 {missedReminders.length}
                 {' '}
-                {missedReminders.length}{' '}
+                reminder
                 {missedReminders.length > 1
-                  ? ct('reminders')
-                  : ct('reminder')}{' '}
-                {ct('passedGrace')}
+                  ? 's have'
+                  : ' has'}
+                {' '}
+                passed the 30-minute grace period.
               </p>
 
             </div>
@@ -3165,7 +2912,7 @@ const journeyRecordingTimerRef = React.useRef(null);
                     </strong>
 
                     <span>
-                      {ct('scheduledFor')} {reminder.time}
+                      Scheduled for {reminder.time}
                     </span>
 
                   </div>
@@ -3173,7 +2920,7 @@ const journeyRecordingTimerRef = React.useRef(null);
 
                   <span className="caregiver-missed-badge">
 
-                    {ct('missedBadge')}
+                    MISSED
 
                   </span>
 
@@ -3200,10 +2947,12 @@ const journeyRecordingTimerRef = React.useRef(null);
         <p>
 
           <strong>
-            {ct('caregiverNote')}
+            Caregiver note:
           </strong>{' '}
 
-          {ct('notDiagnosis')}
+          These indicators describe activity and
+          game-performance patterns. They are intended
+          to support observation and are not a medical diagnosis.
 
         </p>
 
