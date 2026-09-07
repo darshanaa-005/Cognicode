@@ -25,7 +25,6 @@ export default function GameResults({
     targetCount,
     accuracy,
     responseTimeMs,
-    difficulty,
     targetItems,
     selectedItems,
     allOptionItems
@@ -36,22 +35,6 @@ export default function GameResults({
   ).toFixed(1);
 
   const isPerfect = accuracy === 100;
-
-  // --------------------------------------------------
-  // Difficulty translation
-  // --------------------------------------------------
-
-  const getDifficultyLabel = () => {
-    if (difficulty === 'easy') {
-      return t(language, 'easyLevel');
-    }
-
-    if (difficulty === 'medium') {
-      return t(language, 'mediumLevel');
-    }
-
-    return t(language, 'hardLevel');
-  };
 
   // --------------------------------------------------
   // Result headline
@@ -99,7 +82,7 @@ export default function GameResults({
       return {
         title: '🌟 Wonderful recall today!',
         detail: `You remembered all ${targetCount} objects.`,
-        tip: 'You are comfortable with this level. Keep going at your own pace.'
+        tip: 'Your next round will gently increase the challenge.'
       };
     }
 
@@ -329,28 +312,6 @@ export default function GameResults({
 
           <span className="metric-value">
             {responseTimeSec}s
-          </span>
-
-        </div>
-
-        {/* Difficulty */}
-        <div className="metric-box">
-
-          <span className="metric-label">
-            {t(
-              language,
-              'difficulty'
-            )}
-          </span>
-
-          <span
-            className="metric-value"
-            style={{
-              fontSize:
-                'var(--font-xl)'
-            }}
-          >
-            {getDifficultyLabel()}
           </span>
 
         </div>

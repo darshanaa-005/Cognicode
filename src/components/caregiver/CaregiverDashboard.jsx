@@ -24,7 +24,8 @@ import {
   Mic,
   Square,
   Trash2,
-  Puzzle
+  Puzzle,
+  FolderHeart
 } from 'lucide-react';
 
 import { soundManager } from '../../utils/audio';
@@ -42,6 +43,11 @@ import {
   getPatientProfile,
   savePatientProfile
 } from '../../utils/patientProfileStorage';
+import {
+  getMemoryAlbums,
+  addMemoryAlbum,
+  deleteMemoryAlbum
+} from '../../utils/memoryAlbumStorage';
 import PatientProfile from './PatientProfile';
 
 
@@ -284,6 +290,97 @@ const journeyMediaRecorderRef = React.useRef(null);
 const journeyAudioChunksRef = React.useRef([]);
 const journeyRecordingTimerRef = React.useRef(null);
 
+// Memory Album state
+const [memoryAlbums, setMemoryAlbums] = useState(
+  getMemoryAlbums
+);
+const [showAlbumModal, setShowAlbumModal] = useState(false);
+const [albumTitle, setAlbumTitle] = useState('');
+const [albumDescription, setAlbumDescription] = useState('');
+const [albumDistractors, setAlbumDistractors] = useState([]);
+
+  // Four named trips, each with exactly one photo.
+  const [albumTrips, setAlbumTrips] = useState([
+    { id: 'trip-1', name: '', photo: '' },
+    { id: 'trip-2', name: '', photo: '' },
+    { id: 'trip-3', name: '', photo: '' },
+    { id: 'trip-4', name: '', photo: '' }
+  ]);
+
+  const albumTripInputRefs = React.useRef({});
+
+  const resetAlbumForm = () => {
+    setAlbumTitle('');
+    setAlbumDescription('');
+    setAlbumTrips([
+      { id: 'trip-1', name: '', photo: '' },
+      { id: 'trip-2', name: '', photo: '' },
+      { id: 'trip-3', name: '', photo: '' },
+      { id: 'trip-4', name: '', photo: '' }
+    ]);
+    setAlbumDistractors([]);
+  };
+
+// Dedicated file input for optional mix-up photo uploads.
+const albumDistractorsInputRef = React.useRef(null);
+
+
+  const readImageFiles = (fileList, maxCount) =>
+    new Promise((resolve) => {
+      const files = Array.from(fileList || []).slice(0, maxCount);
+
+      if (!files.length) {
+        resolve([]);
+        return;
+      }
+
+      let completed = 0;
+      const results = [];
+
+      const finish = () => {
+        completed += 1;
+        if (completed === files.length) {
+          resolve(results.filter(Boolean));
+        }
+      };
+
+      files.forEach((file, index) => {
+        const reader = new FileReader();
+
+        reader.onload = () => {
+          const image = new Image();
+
+          image.onload = () => {
+            const maxDimension = 720;
+            const scale = Math.min(1, maxDimension / Math.max(image.width, image.height));
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.max(1, Math.round(image.width * scale));
+            canvas.height = Math.max(1, Math.round(image.height * scale));
+
+            const ctx = canvas.getContext('2d');
+            if (!ctx) {
+              results[index] = reader.result;
+              finish();
+              return;
+            }
+
+            ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
+            results[index] = canvas.toDataURL('image/jpeg', 0.65);
+            finish();
+          };
+
+          image.onerror = () => {
+            results[index] = reader.result;
+            finish();
+          };
+
+          image.src = reader.result;
+        };
+
+        reader.onerror = finish;
+        reader.readAsDataURL(file);
+      });
+    });
 
   /* =======================================================
      FAMILIAR VOICE RECORDING
@@ -2224,6 +2321,536 @@ const journeyRecordingTimerRef = React.useRef(null);
         )}
       </section>
 
+
+
+      {/* =================================================
+          MEMORY ALBUM LIBRARY
+      ================================================= */}
+
+      <section className="caregiver-memory-library caregiver-memory-album-library">
+        <div className="caregiver-memory-header">
+          <div className="caregiver-panel-heading">
+            <div className="caregiver-heading-icon blue">
+              <FolderHeart size={24} />
+            </div>
+
+            <div>
+              <h2>Memory Albums</h2>
+              <p>
+                Organise four familiar trips and their photos
+                into one recall activity.
+              </p>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            className="caregiver-add-memory-btn"
+            onClick={() => {
+              resetAlbumForm();
+              setShowAlbumModal(true);
+            }}
+          >
+            <span>＋</span>
+            Create Memory Album
+          </button>
+        </div>
+
+        {memoryAlbums.length > 0 ? (
+          <div className="caregiver-memory-grid">
+            {memoryAlbums.map((album) => (
+              <div
+                className="caregiver-memory-card caregiver-album-card"
+                key={album.id}
+              >
+                <div className="caregiver-album-trip-strip">
+                  {album.trips.map((trip) => (
+                    <div
+                      className="caregiver-album-trip-thumb"
+                      key={trip.id}
+                    >
+                      <img
+                        src={trip.photo}
+                        alt=""
+                      />
+                      <span>
+                        {trip.name}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+
+                <div className="caregiver-memory-info">
+                  <span className="caregiver-memory-category">
+                    📁 MEMORY ALBUM
+                  </span>
+
+                  <h3>{album.title}</h3>
+
+                  {album.description && (
+                    <p>{album.description}</p>
+                  )}
+
+                  <p>
+                    <strong>4</strong> trips
+                    {album.distractorPhotos.length > 0 && (
+                      <>
+                        {' • '}
+                        <strong>
+                          {album.distractorPhotos.length}
+                        </strong>{' '}
+                        mix-up photos
+                      </>
+                    )}
+                  </p>
+                </div>
+
+                <button
+                  type="button"
+                  className="caregiver-memory-delete"
+                  aria-label={`Delete ${album.title}`}
+                  onClick={() => {
+                    const updated =
+                      deleteMemoryAlbum(album.id);
+
+                    setMemoryAlbums(updated);
+                  }}
+                >
+                  ×
+                </button>
+              </div>
+            ))}
+          </div>
+        ) : (
+          <div className="caregiver-memory-empty">
+            <div className="caregiver-memory-empty-icon">
+              📁
+            </div>
+
+            <div>
+              <strong>No Memory Albums yet</strong>
+              <p>
+                Create an activity with four named trips,
+                such as Kerala Trip, Ooty Trip, Goa Trip
+                and Mysore Trip.
+              </p>
+            </div>
+          </div>
+        )}
+      </section>
+
+      {/* =================================================
+          CREATE MEMORY ALBUM MODAL
+      ================================================= */}
+
+      {showAlbumModal && (
+        <div className="caregiver-memory-modal-overlay">
+          <div className="caregiver-memory-modal caregiver-memory-album-modal">
+            <div className="caregiver-memory-modal-header">
+              <div>
+                <span>MEMORY ALBUM</span>
+                <h2>Create a Memory Album</h2>
+              </div>
+
+              <button
+                type="button"
+                className="caregiver-memory-close"
+                onClick={() => {
+                  resetAlbumForm();
+                  setShowAlbumModal(false);
+                }}
+                aria-label="Close memory album form"
+              >
+                ×
+              </button>
+            </div>
+
+            <label className="caregiver-memory-field">
+              <span>Album / activity name</span>
+
+              <input
+                type="text"
+                value={albumTitle}
+                onChange={(event) =>
+                  setAlbumTitle(event.target.value)
+                }
+                placeholder="Example: Places We Visited"
+              />
+            </label>
+
+            <label className="caregiver-memory-field">
+              <span>
+                Description <small>(optional)</small>
+              </span>
+
+              <textarea
+                value={albumDescription}
+                onChange={(event) =>
+                  setAlbumDescription(event.target.value)
+                }
+                placeholder="Example: Some of our favourite family trips."
+                rows="2"
+              />
+            </label>
+
+            <div className="caregiver-album-trip-builder">
+              <div className="caregiver-album-builder-heading">
+                <div>
+                  <strong>Add 4 trips</strong>
+                  <span>
+                    Give each trip a name and add one familiar photo.
+                  </span>
+                </div>
+
+                <b>
+                  {
+                    albumTrips.filter(
+                      (trip) =>
+                        trip.name.trim() &&
+                        trip.photo
+                    ).length
+                  }/4 ready
+                </b>
+              </div>
+
+              {albumTrips.map((trip, index) => (
+                <div
+                  className="caregiver-album-trip-editor"
+                  key={trip.id}
+                >
+                  <div className="caregiver-album-trip-number">
+                    {index + 1}
+                  </div>
+
+                  <div className="caregiver-album-trip-editor-body">
+                    <input
+                      type="text"
+                      value={trip.name}
+                      onChange={(event) => {
+                        const value =
+                          event.target.value;
+
+                        setAlbumTrips((current) =>
+                          current.map(
+                            (item, tripIndex) =>
+                              tripIndex === index
+                                ? {
+                                    ...item,
+                                    name: value
+                                  }
+                                : item
+                          )
+                        );
+                      }}
+                      placeholder={
+                        index === 0
+                          ? 'Example: Kerala Trip'
+                          : `Trip ${index + 1} name`
+                      }
+                      className="caregiver-album-trip-name-input"
+                    />
+
+                    {trip.photo ? (
+                      <div className="caregiver-album-trip-photo-row">
+                        <div className="caregiver-album-trip-photo-preview">
+                          <img
+                            src={trip.photo}
+                            alt=""
+                          />
+                        </div>
+
+                        <div className="caregiver-album-trip-photo-actions">
+                          <span>
+                            Photo added ✓
+                          </span>
+
+                          <button
+                            type="button"
+                            onClick={() =>
+                              albumTripInputRefs.current[
+                                trip.id
+                              ]?.click()
+                            }
+                          >
+                            Replace photo
+                          </button>
+
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setAlbumTrips((current) =>
+                                current.map(
+                                  (item, tripIndex) =>
+                                    tripIndex === index
+                                      ? {
+                                          ...item,
+                                          photo: ''
+                                        }
+                                      : item
+                                )
+                              );
+                            }}
+                          >
+                            Remove
+                          </button>
+                        </div>
+                      </div>
+                    ) : (
+                      <button
+                        type="button"
+                        className="caregiver-album-trip-add-photo"
+                        onClick={() =>
+                          albumTripInputRefs.current[
+                            trip.id
+                          ]?.click()
+                        }
+                      >
+                        📷 Add photo for this trip
+                      </button>
+                    )}
+
+                    <input
+                      ref={(element) => {
+                        albumTripInputRefs.current[
+                          trip.id
+                        ] = element;
+                      }}
+                      type="file"
+                      accept="image/*"
+                      hidden
+                      onChange={async (event) => {
+                        const images =
+                          await readImageFiles(
+                            event.target.files,
+                            1
+                          );
+
+                        if (images.length > 0) {
+                          setAlbumTrips((current) =>
+                            current.map(
+                              (item, tripIndex) =>
+                                tripIndex === index
+                                  ? {
+                                      ...item,
+                                      photo: images[0]
+                                    }
+                                  : item
+                            )
+                          );
+                        }
+
+                        event.target.value = '';
+                      }}
+                    />
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            <div className="caregiver-upload-area caregiver-album-distractor-upload">
+              <div className="caregiver-album-upload-content">
+                <div className="caregiver-album-upload-heading">
+                  <div>
+                    <strong>
+                      Add 2–3 mix-up photos
+                    </strong>
+
+                    <span>
+                      Optional photos from other trips
+                      or memories.
+                    </span>
+                  </div>
+
+                  <b>
+                    {albumDistractors.length}/3
+                  </b>
+                </div>
+
+                {albumDistractors.length > 0 && (
+                  <div className="caregiver-album-upload-preview">
+                    {albumDistractors.map(
+                      (photo, index) => (
+                        <div
+                          className="caregiver-album-thumbnail"
+                          key={`album-distractor-${index}`}
+                        >
+                          <img
+                            src={photo}
+                            alt=""
+                          />
+
+                          <button
+                            type="button"
+                            className="caregiver-album-remove-photo"
+                            onClick={() => {
+                              setAlbumDistractors(
+                                (current) =>
+                                  current.filter(
+                                    (
+                                      _,
+                                      photoIndex
+                                    ) =>
+                                      photoIndex !==
+                                      index
+                                  )
+                              );
+                            }}
+                            aria-label={`Remove mix-up photo ${index + 1}`}
+                          >
+                            ×
+                          </button>
+                        </div>
+                      )
+                    )}
+                  </div>
+                )}
+
+                {albumDistractors.length < 3 && (
+                  <button
+                    type="button"
+                    className="caregiver-album-add-photo-button"
+                    onClick={() =>
+                      albumDistractorsInputRef.current?.click()
+                    }
+                  >
+                    🖼️ Add mix-up photos
+                  </button>
+                )}
+
+                <p className="caregiver-upload-pick-hint">
+                  Optional. You can add them in multiple batches.
+                </p>
+
+                <input
+                  ref={albumDistractorsInputRef}
+                  type="file"
+                  accept="image/*"
+                  multiple
+                  hidden
+                  onChange={async (event) => {
+                    const remaining =
+                      3 - albumDistractors.length;
+
+                    if (remaining <= 0) {
+                      event.target.value = '';
+                      return;
+                    }
+
+                    const images =
+                      await readImageFiles(
+                        event.target.files,
+                        remaining
+                      );
+
+                    if (images.length > 0) {
+                      setAlbumDistractors(
+                        (current) =>
+                          [
+                            ...current,
+                            ...images
+                          ].slice(0, 3)
+                      );
+                    }
+
+                    event.target.value = '';
+                  }}
+                />
+              </div>
+            </div>
+
+            <div className="caregiver-memory-modal-actions">
+              <button
+                type="button"
+                className="caregiver-memory-cancel"
+                onClick={() => {
+                  resetAlbumForm();
+                  setShowAlbumModal(false);
+                }}
+              >
+                Cancel
+              </button>
+
+              <button
+                type="button"
+                className="caregiver-memory-save"
+                disabled={
+                  !albumTitle.trim() ||
+                  albumTrips.some(
+                    (trip) =>
+                      !trip.name.trim() ||
+                      !trip.photo
+                  )
+                }
+                onClick={() => {
+                  if (
+                    !albumTitle.trim() ||
+                    albumTrips.some(
+                      (trip) =>
+                        !trip.name.trim() ||
+                        !trip.photo
+                    )
+                  ) {
+                    return;
+                  }
+
+                  try {
+                    const newAlbum =
+                      addMemoryAlbum({
+                        title:
+                          albumTitle.trim(),
+                        description:
+                          albumDescription.trim(),
+                        trips: albumTrips,
+                        distractorPhotos:
+                          albumDistractors
+                      });
+
+                    if (!newAlbum) {
+                      throw new Error(
+                        'The album could not be saved.'
+                      );
+                    }
+
+                    const savedAlbums =
+                      getMemoryAlbums();
+
+                    const wasSaved =
+                      savedAlbums.some(
+                        (album) =>
+                          album.id === newAlbum.id
+                      );
+
+                    if (!wasSaved) {
+                      throw new Error(
+                        'The album was not found after saving. Please try again.'
+                      );
+                    }
+
+                    setMemoryAlbums(
+                      savedAlbums
+                    );
+
+                    resetAlbumForm();
+                    setShowAlbumModal(false);
+                  } catch (error) {
+                    console.error(
+                      'Memory Album save failed:',
+                      error
+                    );
+
+                    alert(
+                      error?.message ||
+                        'The album could not be saved. Please try again with smaller photos.'
+                    );
+                  }
+                }}
+              >
+                Save Memory Album
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* =================================================
           ADD MEMORY JOURNEY MODAL

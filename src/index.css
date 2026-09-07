@@ -6038,4 +6038,705 @@ button {
   }
 }
 
+/* =========================================================
+   MEMORY ALBUMS - HOME SCREEN CARD
+   ========================================================= */
+
+.card-memory-albums {
+  position: relative;
+  overflow: hidden;
+}
+
+.card-memory-albums::after {
+  content: '📁';
+  position: absolute;
+  right: 18px;
+  bottom: 14px;
+  font-size: 46px;
+  opacity: 0.10;
+  pointer-events: none;
+}
+
+.card-memory-albums .card-icon-big {
+  background: #f3e8ff;
+  color: #7c3aed;
+}
+
+
+/* =========================================================
+   MEMORY ALBUMS - GENERAL PAGE
+   ========================================================= */
+
+.memory-album-page {
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.memory-album-intro {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 22px;
+  margin-bottom: 24px;
+  border-radius: 20px;
+  background: #faf5ff;
+  border: 1px solid #e9d5ff;
+}
+
+.memory-album-intro-icon {
+  width: 64px;
+  height: 64px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 18px;
+  background: #ede9fe;
+  font-size: 34px;
+}
+
+.memory-album-intro h2 {
+  margin: 0 0 6px;
+  font-size: 24px;
+}
+
+.memory-album-intro p {
+  margin: 0;
+  color: var(--text-muted);
+  line-height: 1.6;
+}
+
+
+/* =========================================================
+   ALBUM CHOICE CARDS
+   ========================================================= */
+
+.memory-album-choice-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.memory-album-choice-card {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  width: 100%;
+  padding: 18px;
+  border: 2px solid #e2e8f0;
+  border-radius: 20px;
+  background: #ffffff;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.memory-album-choice-card:hover {
+  transform: translateY(-2px);
+  border-color: #c4b5fd;
+  box-shadow: 0 10px 28px rgba(76, 29, 149, 0.10);
+}
+
+.memory-album-choice-card:focus-visible {
+  outline: 4px solid rgba(124, 58, 237, 0.18);
+}
+
+.memory-album-choice-photo {
+  width: 110px;
+  height: 90px;
+  flex-shrink: 0;
+  overflow: hidden;
+  border-radius: 16px;
+  background: #f8fafc;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 32px;
+}
+
+.memory-album-choice-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.memory-album-choice-card h3 {
+  margin: 0 0 6px;
+  font-size: 20px;
+}
+
+.memory-album-choice-card p {
+  margin: 0 0 8px;
+  color: var(--text-muted);
+  line-height: 1.5;
+}
+
+.memory-album-choice-card span {
+  font-size: 14px;
+  font-weight: 700;
+  color: #7c3aed;
+}
+
+
+/* =========================================================
+   EMPTY STATE
+   ========================================================= */
+
+.memory-album-empty {
+  padding: 48px 24px;
+  text-align: center;
+  border-radius: 22px;
+  background: #ffffff;
+  border: 2px dashed #cbd5e1;
+}
+
+.memory-album-empty svg {
+  margin-bottom: 12px;
+  color: #7c3aed;
+}
+
+.memory-album-empty h3 {
+  margin: 0 0 8px;
+  font-size: 22px;
+}
+
+.memory-album-empty p {
+  max-width: 560px;
+  margin: 0 auto 22px;
+  color: var(--text-muted);
+}
+
+
+/* =========================================================
+   GAME HEADER
+   ========================================================= */
+
+.memory-album-game-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 20px;
+  padding: 22px;
+  margin-bottom: 22px;
+  border-radius: 20px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+}
+
+.memory-album-game-header h2 {
+  margin: 6px 0;
+  font-size: 28px;
+}
+
+.memory-album-game-header p {
+  margin: 0;
+  color: var(--text-muted);
+}
+
+.game-badge {
+  flex-shrink: 0;
+  padding: 10px 14px;
+  border-radius: 999px;
+  background: #ede9fe;
+  color: #6d28d9;
+  font-weight: 800;
+}
+
+
+/* =========================================================
+   HOLDERS
+   ========================================================= */
+
+.memory-album-holders-section,
+.memory-album-mixed-section {
+  padding: 22px;
+  margin-bottom: 22px;
+  border-radius: 20px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+}
+
+.memory-album-section-title {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 18px;
+}
+
+.memory-album-section-title h3 {
+  margin: 0;
+  font-size: 20px;
+}
+
+.memory-album-section-title span {
+  font-size: 14px;
+  color: var(--text-muted);
+}
+
+.memory-album-holders {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.memory-album-holder {
+  aspect-ratio: 1 / 0.82;
+  min-height: 150px;
+  border: 3px dashed #cbd5e1;
+  border-radius: 18px;
+  background: #f8fafc;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition:
+    transform 0.2s ease,
+    border-color 0.2s ease,
+    background 0.2s ease;
+}
+
+.memory-album-holder.ready {
+  border-color: #a78bfa;
+  background: #faf5ff;
+}
+
+.memory-album-holder:hover {
+  transform: translateY(-2px);
+  border-color: #8b5cf6;
+}
+
+.memory-album-holder span {
+  font-size: 42px;
+  font-weight: 300;
+  color: #94a3b8;
+}
+
+.memory-album-holder img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 14px;
+}
+
+
+/* =========================================================
+   MIXED PHOTOS
+   ========================================================= */
+
+.memory-album-photo-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.memory-album-photo {
+  aspect-ratio: 1;
+  padding: 0;
+  overflow: hidden;
+  border: 4px solid transparent;
+  border-radius: 18px;
+  background: #f8fafc;
+  cursor: pointer;
+  transition:
+    transform 0.2s ease,
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.memory-album-photo:hover {
+  transform: translateY(-2px);
+}
+
+.memory-album-photo.selected {
+  border-color: #7c3aed;
+  box-shadow: 0 0 0 4px rgba(124, 58, 237, 0.14);
+}
+
+.memory-album-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+
+/* =========================================================
+   ACTION BUTTONS
+   ========================================================= */
+
+.memory-album-actions {
+  display: flex;
+  justify-content: center;
+  gap: 14px;
+  margin-top: 20px;
+}
+
+
+/* =========================================================
+   RESULT SCREEN
+   ========================================================= */
+
+.memory-album-result {
+  max-width: 720px;
+  margin: 20px auto;
+  padding: 38px 28px;
+  text-align: center;
+  border-radius: 24px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 14px 34px rgba(15, 23, 42, 0.08);
+}
+
+.memory-album-result-icon {
+  font-size: 56px;
+  margin-bottom: 10px;
+}
+
+.memory-album-result h2 {
+  margin: 0 0 8px;
+  font-size: 30px;
+}
+
+.memory-album-result > p {
+  margin: 0 auto;
+  max-width: 560px;
+  color: var(--text-muted);
+  line-height: 1.6;
+}
+
+.memory-album-result-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+  margin: 26px 0;
+}
+
+.memory-album-result-stats > div {
+  padding: 18px 12px;
+  border-radius: 18px;
+  background: #f8fafc;
+}
+
+.memory-album-result-stats strong {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 26px;
+}
+
+.memory-album-result-stats span {
+  color: var(--text-muted);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.memory-album-result-message {
+  margin-bottom: 22px;
+  padding: 16px 18px;
+  border-radius: 16px;
+  background: #f5f3ff;
+  color: #5b21b6;
+  font-weight: 700;
+}
+
+
+/* =========================================================
+   MOBILE
+   ========================================================= */
+
+@media (max-width: 850px) {
+  .memory-album-choice-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .memory-album-holders {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .memory-album-photo-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .memory-album-game-header {
+    flex-direction: column;
+  }
+}
+
+@media (max-width: 600px) {
+  .memory-album-intro {
+    align-items: flex-start;
+  }
+
+  .memory-album-choice-card {
+    align-items: flex-start;
+  }
+
+  .memory-album-choice-photo {
+    width: 88px;
+    height: 76px;
+  }
+
+  .memory-album-section-title {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .memory-album-holders {
+    gap: 10px;
+  }
+
+  .memory-album-holder {
+    min-height: 110px;
+  }
+
+  .memory-album-photo-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .memory-album-result-stats {
+    grid-template-columns: 1fr;
+  }
+
+  .memory-album-actions {
+    flex-direction: column;
+  }
+
+  .memory-album-actions button {
+    width: 100%;
+  }
+}
+
+/* =========================================================
+   RELIABLE MEMORY ALBUM PHOTO UPLOAD UI
+   Append to the end of src/index.css
+   ========================================================= */
+
+.caregiver-album-upload-block {
+  margin-top: 4px;
+}
+
+.caregiver-album-upload-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 12px;
+}
+
+.caregiver-album-upload-heading > div {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.caregiver-album-upload-heading strong {
+  font-size: 16px;
+  color: var(--text-main, #1e293b);
+}
+
+.caregiver-album-upload-heading span {
+  color: var(--text-muted, #64748b);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.caregiver-album-upload-heading b {
+  flex-shrink: 0;
+  min-width: 44px;
+  padding: 8px 10px;
+  border-radius: 999px;
+  background: #fdf2f8;
+  color: #be185d;
+  text-align: center;
+  font-size: 13px;
+}
+
+.caregiver-album-upload-preview-large {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.caregiver-album-preview-item {
+  position: relative;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: 14px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+}
+
+.caregiver-album-preview-item img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.caregiver-album-remove-photo {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(15, 23, 42, 0.78);
+  color: white;
+  font-size: 20px;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.caregiver-album-remove-photo:hover {
+  background: rgba(15, 23, 42, 0.95);
+}
+
+.caregiver-album-select-area {
+  min-height: 110px;
+  margin-top: 0;
+  cursor: pointer;
+}
+
+.caregiver-album-select-area.disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.caregiver-album-select-area input:disabled {
+  cursor: not-allowed;
+}
+
+.caregiver-album-distractor-upload {
+  margin-top: 22px;
+}
+
+@media (max-width: 600px) {
+  .caregiver-album-upload-preview-large {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .caregiver-album-upload-heading {
+    align-items: center;
+  }
+}
+
+/* =========================================================
+   MEMORY ALBUMS CARD FIX
+   ========================================================= */
+
+.card-memory-albums .card-icon-big {
+  background: #f3e8ff;
+  border: 3px solid #d8b4fe;
+}
+
+.card-memory-albums .card-cta-btn {
+  background: #7c3aed;
+  color: #ffffff;
+}
+
+.card-memory-albums .card-cta-btn:hover {
+  background: #6d28d9;
+}
+
+.card-memories .card-cta-btn {
+  background: #8b5cf6;
+  color: #ffffff;
+}
+
+.card-memories .card-cta-btn:hover {
+  background: #7c3aed;
+}
+.memory-album-empty-actions {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+/* =========================================================
+   FINAL MEMORY ALBUM UPLOAD THUMBNAIL FIX
+   Matches the actual CaregiverDashboard.jsx class names
+   ========================================================= */
+
+.caregiver-album-upload-preview {
+  display: grid !important;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  gap: 10px !important;
+  width: 100% !important;
+  margin-top: 12px !important;
+  margin-bottom: 12px !important;
+}
+
+.caregiver-album-thumbnail {
+  position: relative !important;
+  width: 100% !important;
+  height: 100px !important;
+  min-width: 0 !important;
+  overflow: hidden !important;
+  border-radius: 12px !important;
+  border: 2px solid #e2e8f0 !important;
+  background: #f8fafc !important;
+}
+
+.caregiver-album-thumbnail img {
+  display: block !important;
+  width: 100% !important;
+  height: 100% !important;
+  max-width: none !important;
+  max-height: none !important;
+  object-fit: cover !important;
+}
+
+.caregiver-album-thumbnail .caregiver-album-remove-photo {
+  position: absolute !important;
+  top: 5px !important;
+  right: 5px !important;
+  width: 26px !important;
+  height: 26px !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border: 0 !important;
+  border-radius: 50% !important;
+  background: rgba(15, 23, 42, 0.88) !important;
+  color: #ffffff !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  font-size: 18px !important;
+  line-height: 1 !important;
+  z-index: 10 !important;
+  cursor: pointer !important;
+}
+
+.caregiver-album-thumbnail
+  .caregiver-album-remove-photo:hover {
+  background: #0f172a !important;
+}
+
+/* Optional mix-up photos */
+.caregiver-album-distractor-upload
+  .caregiver-album-upload-preview {
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+}
+
+/* Mobile */
+@media (max-width: 600px) {
+  .caregiver-album-upload-preview {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+
+  .caregiver-album-thumbnail {
+    height: 90px !important;
+  }
+}
+
 

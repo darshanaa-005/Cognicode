@@ -40,14 +40,12 @@ export default function MemoryGame({
   voiceEnabled,
   language
 }) {
-  // Start with the difficulty recommended from recent performance.
-  // The patient can still manually choose another level.
-  const [difficulty, setDifficulty] = useState(
-    () => getAdaptiveRecommendation().difficulty
-  );
+  // Hidden adaptive complexity.
+  // The patient never chooses a difficulty level.
+  // Cognicode changes the challenge gradually after each round.
+  const [complexityStep, setComplexityStep] = useState(0);
 
   const [gameState, setGameState] = useState('PRE_START');
-
   const [targetItems, setTargetItems] = useState([]);
   const [allOptionItems, setAllOptionItems] = useState([]);
   const [selectedItems, setSelectedItems] = useState([]);
@@ -60,49 +58,148 @@ export default function MemoryGame({
   const [roundNumber, setRoundNumber] = useState(1);
   const [lastResult, setLastResult] = useState(null);
 
-  // --------------------------------------------------
-  // Difficulty translations
-  // --------------------------------------------------
-
-  const getDifficultyTitle = (id) => {
-    if (id === 'easy') {
-      return t(language, 'easyLevel');
-    }
-
-    if (id === 'medium') {
-      return t(language, 'mediumLevel');
-    }
-
-    return t(language, 'hardLevel');
+  const getDifficultyTier = (step) => {
+    if (step >= 5) return 'hard';
+    if (step >= 3) return 'medium';
+    return 'easy';
   };
 
-  const getDifficultyDescription = (id) => {
-    if (id === 'easy') {
-      return t(language, 'easyDescription');
-    }
+  const clamp = (value, min, max) =>
+    Math.min(max, Math.max(min, value));
 
-    if (id === 'medium') {
-      return t(language, 'mediumDescription');
-    }
+  // Build seven small challenge steps from the existing
+  // Easy / Medium / Hard configurations.
+  const getComplexityConfig = (step) => {
+    const safeStep = clamp(step, 0, 6);
 
-    return t(language, 'hardDescription');
+    const easy = DIFFICULTY_CONFIG.easy || {};
+    const medium = DIFFICULTY_CONFIG.medium || easy;
+    const hard = DIFFICULTY_CONFIG.hard || medium;
+
+    const progress = safeStep <= 3
+      ? safeStep / 3
+      : (safeStep - 3) / 3;
+
+    const from = safeStep <= 3 ? easy : medium;
+    const to = safeStep <= 3 ? medium : hard;
+
+    const interpolate = (fromValue, toValue) => {
+      const a = Number(fromValue || 0);
+      const b = Number(toValue || a);
+      return a + (b - a) * progress;
+    };
+
+    const targetCount = clamp(
+      Math.round(
+        interpolate(
+          from.targetCount,
+          to.targetCount
+        )
+      ),
+      2,
+      FAMILIAR_OBJECTS.length
+    );
+
+    const totalOptions = clamp(
+      Math.max(
+        targetCount + 1,
+        Math.round(
+          interpolate(
+            from.totalOptions,
+            to.totalOptions
+          )
+        )
+      ),
+      targetCount + 1,
+      FAMILIAR_OBJECTS.length
+    );
+
+    // A little less viewing time makes the challenge gradually harder.
+    const memorizeTimeSec = clamp(
+      Math.round(
+        interpolate(
+          from.memorizeTimeSec,
+          to.memorizeTimeSec
+        )
+      ),
+      3,
+      10
+    );
+
+    return {
+      tier: getDifficultyTier(safeStep),
+      targetCount,
+      totalOptions,
+      memorizeTimeSec
+    };
   };
 
-  const getDifficultyEmoji = (id) => {
-    if (id === 'easy') return '🌱';
-    if (id === 'medium') return '🌿';
+  const getNextComplexityStep = (result) => {
+    const currentStep = complexityStep;
+    const targetCount = Number(result?.targetCount || 0);
+    const accuracy = Number(result?.accuracy || 0);
+    const responseTimeMs = Number(result?.responseTimeMs || 0);
+    const missedCount = Number(result?.missedCount || 0);
 
-    return '🌳';
+    // Strong, comfortable performance -> one small step harder.
+    const comfortablePerformance =
+      accuracy === 100 ||
+      (accuracy >= 85 &&
+        responseTimeMs > 0 &&
+        responseTimeMs <= 15000);
+
+    // Clear struggle -> one small step easier.
+    const needsSupport =
+      accuracy < 60 ||
+      missedCount >= Math.max(1, Math.ceil(targetCount / 2)) ||
+      responseTimeMs >= 25000;
+
+    if (comfortablePerformance) {
+      return clamp(currentStep + 1, 0, 6);
+    }
+
+    if (needsSupport) {
+      return clamp(currentStep - 1, 0, 6);
+    }
+
+    // For borderline rounds, use the broader adaptive engine as
+    // a gentle tie-breaker without ever jumping more than one step.
+    try {
+      const recommendation = getAdaptiveRecommendation();
+      const recommendedDifficulty = recommendation?.difficulty;
+      const recommendedTierStep =
+        recommendedDifficulty === 'hard'
+          ? 5
+          : recommendedDifficulty === 'medium'
+            ? 3
+            : 0;
+
+      if (recommendedTierStep > currentStep) {
+        return clamp(currentStep + 1, 0, 6);
+      }
+
+      if (recommendedTierStep < currentStep) {
+        return clamp(currentStep - 1, 0, 6);
+      }
+    } catch (error) {
+      console.error(
+        'Adaptive tie-breaker unavailable:',
+        error
+      );
+    }
+
+    return currentStep;
   };
+
+  const configTierFromStep = (step) =>
+    getDifficultyTier(step);
 
   // --------------------------------------------------
   // Start new round
   // --------------------------------------------------
 
-  const startNewRound = (chosenDiff = difficulty) => {
-    const config =
-      DIFFICULTY_CONFIG[chosenDiff] ||
-      DIFFICULTY_CONFIG.easy;
+  const startNewRound = (chosenStep = complexityStep) => {
+    const config = getComplexityConfig(chosenStep);
 
     const shuffled = shuffleArray(FAMILIAR_OBJECTS);
 
@@ -289,7 +386,9 @@ export default function MemoryGame({
 
     const resultData = {
       roundNumber,
-      difficulty,
+      difficulty: configTierFromStep(complexityStep),
+      complexityStep,
+      adaptive: true,
       targetCount,
       correctCount,
       incorrectCount,
@@ -318,21 +417,13 @@ export default function MemoryGame({
   // --------------------------------------------------
 
   const handleNextRound = () => {
-    const recommendation =
-      getAdaptiveRecommendation();
+    const nextStep = getNextComplexityStep(lastResult);
 
-    // Re-evaluate recent performance before the next round.
-    // This keeps the existing workflow while allowing
-    // Cognicode to adapt difficulty over time.
-    setDifficulty(recommendation.difficulty);
+    setComplexityStep(nextStep);
 
-    setRoundNumber(
-      (prev) => prev + 1
-    );
+    setRoundNumber((prev) => prev + 1);
 
-    startNewRound(
-      recommendation.difficulty
-    );
+    startNewRound(nextStep);
   };
 
   // --------------------------------------------------
@@ -396,221 +487,50 @@ export default function MemoryGame({
               alignItems: 'center'
             }}
           >
-
             <div
               className="instruction-banner"
               style={{ width: '100%' }}
             >
-
               <h3 className="instruction-title">
-                {t(
-                  language,
-                  'chooseWorkoutLevel'
-                )}
+                🧠 {t(language, 'familiarObjectsTitle')}
               </h3>
 
               <p className="instruction-subtitle">
-                {t(
-                  language,
-                  'chooseWorkoutSubtitle'
-                )}
+                Look carefully, remember what you see, and choose the objects you remember.
               </p>
-
             </div>
-
-            {/* Adaptive recommendation */}
 
             <div
               style={{
                 width: '100%',
-                padding: '14px 18px',
+                padding: '16px 20px',
                 borderRadius: '16px',
                 background: '#f0fdf4',
-                border: '1px solid #86efac',
+                border: '1px solid #bbf7d0',
                 color: '#166534',
                 textAlign: 'left'
               }}
             >
-              <strong>🤖 Cognicode Adaptation</strong>
+              <strong>🌱 A comfortable challenge awaits</strong>
               <div
                 style={{
-                  marginTop: '4px',
+                  marginTop: '5px',
                   fontSize: 'var(--font-sm)'
                 }}
               >
-                Based on recent performance, the recommended
-                starting level is{' '}
-                <strong>
-                  {getDifficultyTitle(difficulty)}
-                </strong>.
-                You can choose another level below.
+                The game adjusts gently as you play. There is nothing you need to choose.
               </div>
             </div>
 
-            {/* Difficulty Cards */}
-
-            <div
-              style={{
-                display: 'grid',
-                gridTemplateColumns:
-                  'repeat(auto-fit, minmax(240px, 1fr))',
-                gap: '18px',
-                width: '100%'
-              }}
-            >
-
-              {Object.values(
-                DIFFICULTY_CONFIG
-              ).map((lvl) => (
-
-                <div
-                  key={lvl.id}
-                  onClick={() => {
-                    soundManager.playTap();
-
-                    setDifficulty(
-                      lvl.id
-                    );
-                  }}
-                  className={`stat-card ${
-                    difficulty === lvl.id
-                      ? 'active'
-                      : ''
-                  }`}
-                  style={{
-                    cursor: 'pointer',
-                    border:
-                      difficulty === lvl.id
-                        ? '4px solid #0284c7'
-                        : '2px solid #cbd5e1',
-                    background:
-                      difficulty === lvl.id
-                        ? '#e0f2fe'
-                        : 'var(--bg-card)',
-                    flexDirection:
-                      'column',
-                    alignItems:
-                      'flex-start',
-                    gap: '12px'
-                  }}
-                  role="radio"
-                  aria-checked={
-                    difficulty ===
-                    lvl.id
-                  }
-                  tabIndex={0}
-                  onKeyDown={(e) => {
-                    if (
-                      e.key ===
-                      'Enter'
-                    ) {
-                      setDifficulty(
-                        lvl.id
-                      );
-                    }
-                  }}
-                >
-
-                  <div
-                    style={{
-                      display: 'flex',
-                      alignItems:
-                        'center',
-                      justifyContent:
-                        'space-between',
-                      width: '100%'
-                    }}
-                  >
-
-                    <span
-                      style={{
-                        fontSize:
-                          'var(--font-xl)',
-                        fontWeight: 800
-                      }}
-                    >
-                      {getDifficultyTitle(
-                        lvl.id
-                      )}
-                    </span>
-
-                    <span
-                      style={{
-                        fontSize:
-                          '28px'
-                      }}
-                    >
-                      {getDifficultyEmoji(
-                        lvl.id
-                      )}
-                    </span>
-
-                  </div>
-
-                  <p
-                    style={{
-                      fontSize:
-                        'var(--font-base)',
-                      color:
-                        'var(--text-muted)',
-                      textAlign: 'left'
-                    }}
-                  >
-                    {getDifficultyDescription(
-                      lvl.id
-                    )}
-                  </p>
-
-                  <div
-                    style={{
-                      display: 'flex',
-                      gap: '8px',
-                      flexWrap: 'wrap'
-                    }}
-                  >
-
-                    <span className="game-badge">
-                      🎯 {lvl.targetCount}{' '}
-                      {t(
-                        language,
-                        'items'
-                      )}
-                    </span>
-
-                    <span className="game-badge">
-                      ⏱️{' '}
-                      {lvl.memorizeTimeSec}s{' '}
-                      {t(
-                        language,
-                        'lookTime'
-                      )}
-                    </span>
-
-                  </div>
-
-                </div>
-
-              ))}
-
-            </div>
-
-            {/* Start Exercise */}
-
             <div className="game-action-bar">
-
               <button
                 className="btn-primary-action"
-                onClick={() =>
-                  startNewRound(
-                    difficulty
-                  )
-                }
+                onClick={() => startNewRound(complexityStep)}
                 aria-label={t(
                   language,
                   'startMemoryGame'
                 )}
               >
-
                 <Play
                   size={26}
                   fill="currentColor"
@@ -622,11 +542,8 @@ export default function MemoryGame({
                     'startExercise'
                   )}
                 </span>
-
               </button>
-
             </div>
-
           </div>
         )}
 
@@ -662,11 +579,6 @@ export default function MemoryGame({
                   {roundNumber}
                 </span>
 
-                <span className="game-badge">
-                  {getDifficultyTitle(
-                    difficulty
-                  )}
-                </span>
 
               </div>
 

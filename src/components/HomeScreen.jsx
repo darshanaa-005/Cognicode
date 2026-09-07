@@ -6,7 +6,8 @@ import {
   HelpCircle,
   Sparkles,
   Heart,
-  Mic
+  Mic,
+  FolderHeart
 } from 'lucide-react';
 import { soundManager } from '../utils/audio';
 import { t } from '../utils/i18n';
@@ -418,6 +419,76 @@ export default function HomeScreen({
                 : language === 'as'
                 ? 'কথা কৈ বিচাৰক'
                 : 'Search by Voice'}
+            </span>
+          </div>
+        </article>
+
+        {/* Feature 7: MEMORY ALBUMS */}
+
+        <article
+          className="action-card card-memory-albums"
+          onClick={() =>
+            handleCardClick(
+              'memory-albums',
+              language === 'hi'
+                ? 'मेमोरी एल्बम खोला जा रहा है। खास यादों से जुड़ी तस्वीरों को पहचानने का अभ्यास करें।'
+                : language === 'as'
+                ? 'মেমৰি এলবাম খোলা হৈছে। বিশেষ স্মৃতিৰ সৈতে জড়িত ফটো চিনাক্ত কৰাৰ অভ্যাস কৰক।'
+                : 'Opening Memory Albums. Practice recognizing photos that belong to a special memory.'
+            )
+          }
+          role="button"
+          tabIndex={0}
+          onKeyDown={(e) =>
+            e.key === 'Enter' &&
+            handleCardClick(
+              'memory-albums',
+              language === 'hi'
+                ? 'मेमोरी एल्बम खोला जा रहा है।'
+                : language === 'as'
+                ? 'মেমৰি এলবাম খোলা হৈছে।'
+                : 'Opening Memory Albums.'
+            )
+          }
+          aria-label={
+            language === 'hi'
+              ? 'मेमोरी एल्बम'
+              : language === 'as'
+              ? 'মেমৰি এলবাম'
+              : 'Memory Albums'
+          }
+        >
+          <div
+            className="card-icon-big"
+            aria-hidden="true"
+          >
+            📁
+          </div>
+
+          <h3 className="card-title">
+            {language === 'hi'
+              ? 'मेमोरी एल्बम'
+              : language === 'as'
+              ? 'মেমৰি এলবাম'
+              : 'Memory Albums'}
+          </h3>
+
+          <p className="card-desc">
+            {language === 'hi'
+              ? 'खास घटनाओं और यात्राओं से जुड़ी तस्वीरों को पहचानने का अभ्यास करें।'
+              : language === 'as'
+              ? 'বিশেষ অনুষ্ঠান আৰু ভ্ৰমণৰ সৈতে জড়িত ফটো চিনাক্ত কৰাৰ অভ্যাস কৰক।'
+              : 'Practice recognizing photos that belong to special events and trips.'}
+          </p>
+
+          <div className="card-cta-btn">
+            <FolderHeart size={24} />
+            <span>
+              {language === 'hi'
+                ? 'एल्बम खोलें'
+                : language === 'as'
+                ? 'এলবাম খোলক'
+                : 'Explore Albums'}
             </span>
           </div>
         </article>

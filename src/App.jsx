@@ -5,6 +5,7 @@ import HomeScreen from './components/HomeScreen';
 import MemoryGame from './components/game/MemoryGame';
 import PersonalMemoryGame from './components/game/PersonalMemoryGame';
 import MemoryJourneyGame from './components/game/MemoryJourneyGame';
+import MemoryAlbumGame from './components/game/MemoryAlbumGame';
 import VoiceCompanion from './components/game/VoiceCompanion';
 import ProgressScreen from './components/progress/ProgressScreen';
 import RemindersScreen from './components/reminders/RemindersScreen';
@@ -33,7 +34,7 @@ export default function App() {
   );
 
   const [currentScreen, setCurrentScreen] = useState('home');
-  // 'home' | 'game' | 'personal-memory' | 'memory-journey' | 'voice-companion' | 'progress' | 'reminders' | 'caregiver'
+  // 'home' | 'game' | 'personal-memory' | 'memory-journey' | 'memory-albums' | 'voice-companion' | 'progress' | 'reminders' | 'caregiver'
 
   const [settings, setSettings] = useState(getStoredSettings);
   const [sessions, setSessions] = useState(getStoredSessions);
@@ -160,6 +161,17 @@ export default function App() {
         <MemoryJourneyGame
           onGoHome={() => setCurrentScreen('home')}
           onViewProgress={() => setCurrentScreen('progress')}
+        />
+      )}
+
+      {/* ==============================
+          MEMORY ALBUMS
+      ============================== */}
+      {currentScreen === 'memory-albums' && (
+        <MemoryAlbumGame
+          onGoHome={() => setCurrentScreen('home')}
+          onSaveSession={handleSaveGameSession}
+          language={settings.language}
         />
       )}
 
